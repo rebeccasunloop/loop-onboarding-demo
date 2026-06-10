@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop · Onboarding Flow Prototypes</title>
+<meta name="description" content="Two interactive prototypes of Loop's end-to-end onboarding flow (Flow Spec v0.2).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --g900:#121926; --g600:#4B5565; --g500:#697586; --g300:#CDD5DF; --g200:#E3E8EF; --g100:#EEF2F6;
+    --primary:#045B3F; --tint:#F2FCE4; --accent:#D2F3A7;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Inter',-apple-system,sans-serif; background:#fff; color:var(--g900); min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:40px 24px; }
+  .wrap { max-width:760px; width:100%; }
+  .badge { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; color:var(--primary); background:var(--tint); border:1px solid var(--accent); border-radius:100px; padding:5px 14px; }
+  h1 { font-size:30px; font-weight:600; letter-spacing:-0.02em; margin-top:18px; }
+  .sub { color:var(--g600); font-size:15px; margin-top:8px; max-width:56ch; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:32px; }
+  @media (max-width:640px) { .grid { grid-template-columns:1fr; } }
+  a.card { display:block; border:1px solid var(--g200); border-radius:14px; padding:22px 24px; text-decoration:none; color:inherit; transition:border-color .2s, transform .2s; box-shadow:0 1px 2px rgba(18,25,38,.05); }
+  a.card:hover { border-color:var(--primary); transform:translateY(-2px); }
+  .swatch { height:80px; border-radius:9px; margin-bottom:16px; position:relative; overflow:hidden; }
+  .swatch.dark { background:linear-gradient(160deg,#02271b,#01170f); }
+  .swatch.dark::after { content:''; position:absolute; left:18px; top:26px; width:120px; height:10px; border-radius:6px; background:rgba(210,243,167,.85); }
+  .swatch.dark::before { content:''; position:absolute; left:18px; top:44px; width:80px; height:7px; border-radius:5px; background:rgba(242,252,228,.35); }
+  .swatch.light { background:#fff; border:1px solid var(--g100); }
+  .swatch.light::after { content:''; position:absolute; left:18px; top:26px; width:120px; height:10px; border-radius:6px; background:var(--primary); }
+  .swatch.light::before { content:''; position:absolute; left:0; top:0; right:0; height:4px; background:linear-gradient(90deg,var(--primary) 60%,var(--g100) 60%); }
+  a.card h2 { font-size:16.5px; font-weight:600; }
+  a.card p { font-size:13.5px; color:var(--g500); margin-top:5px; }
+  .foot { margin-top:30px; font-size:12.5px; color:var(--g500); }
+  .foot code { background:var(--g100); border-radius:5px; padding:1px 6px; font-size:11.5px; }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="badge">Loop · Project 4 — Onboarding Redesign</span>
+    <h1>Onboarding flow prototypes</h1>
+    <p class="sub">Two visual directions for the same end-to-end flow (Flow Spec v0.2) — all 37 screens, every edge case clickable. Press <strong>M</strong> inside either prototype to open the flow map and jump anywhere.</p>
+    <div class="grid">
+      <a class="card" href="clean-light.html">
+        <div class="swatch light"></div>
+        <h2>Clean light</h2>
+        <p>Mercury-style format — white page, centered column, thin progress bar, semantic color system.</p>
+      </a>
+      <a class="card" href="calm-tech.html">
+        <div class="swatch dark"></div>
+        <h2>Calm tech</h2>
+        <p>Dark moss glassmorphism over nature photography — frosted panels, serif accents, slow motion.</p>
+      </a>
+    </div>
+    <p class="foot">Decision screens (B2 · C2 · F2 · H1) have <code>Prototype</code> strips to choose branch outcomes. Deep-link any node with <code>#B1</code>, <code>#H2x</code>, etc.</p>
+  </main>
+</body>
+</html>
