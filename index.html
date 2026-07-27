@@ -39,9 +39,39 @@ input,select,textarea{font-family:inherit}
 ::placeholder{color:var(--gray-400)}
 
 /* self-IDV: QR-first layout with email/text alternatives */
-.idv-head{font-size:15px;font-weight:600;margin:4px 0 14px}
+.idv-head{font-size:15px;font-weight:600;margin:2px 0 10px}
 .idv-center{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
 .idv-center .qr{line-height:0;border:1px solid var(--gray-200);border-radius:10px;padding:8px;background:#fff}
+/* the status line under the QR is empty until Refresh reports something — don't reserve space for it */
+.idv-center .cam-status:empty{display:none}
+/* embedded verification session (waiting room): framed like a provider page inside our modal */
+.idv-embed{margin-top:16px;border:1px solid var(--gray-200);border-radius:12px;overflow:hidden;background:var(--gray-25)}
+.idv-embed-bar{display:flex;align-items:center;gap:7px;padding:8px 12px;background:var(--gray-50);border-bottom:1px solid var(--gray-200);font-size:11.5px;color:var(--gray-500);font-weight:600}
+.idv-embed-lock{display:flex;color:var(--gray-400)}
+.idv-embed-body{padding:20px 18px;text-align:center;min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.idv-embed-body .cam{border:0;background:none;padding:0}
+.idv-embed-body p{margin:0}
+/* the verification step is meant to fit without scrolling: trim its own leading, and on a short
+   window shrink the code and its gaps rather than handing the body a scrollbar */
+#idvSec{margin-top:22px}
+#idvSec .desc{margin-bottom:10px}
+/* compound selector so it beats .or-divider's own negative bottom margin further down */
+.or-divider.idv-or{margin:16px 0 12px}
+@media (max-height:820px){
+  #idvSec .idv-center{gap:8px}
+  #idvSec .idv-center .qr{padding:6px}
+  #idvSec .idv-center .qr svg{width:92px;height:92px}
+  #idvSec .desc{margin-bottom:8px}
+  .or-divider.idv-or{margin:12px 0 10px}
+}
+@media (max-height:760px){
+  #idvSec{margin-top:16px}
+  #idvSec .idv-head{margin:0 0 8px}
+  #idvSec .desc{margin-bottom:6px}
+  #idvSec .idv-center{gap:6px}
+  #idvSec .idv-center .qr svg{width:78px;height:78px}
+  .or-divider.idv-or{margin:10px 0 8px}
+}
 .idv-alt{display:flex;gap:10px}
 .idv-alt .btn{flex:1;width:auto}
 /* ---------- business-info sub-page cue under the page heading ---------- */
@@ -423,6 +453,18 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
 /* in the key-contact drawer the question matches the surrounding .field labels */
 #taxSec .chips-label{font-size:13.5px;color:var(--gray-700)}
 #taxSec .chips-wrap.invalid .chips-label{color:var(--error-600)}
+/* ---------- tax sections: one spacing rhythm ----------
+   Every question block (label + its Yes/No row) and every revealed field group sits the same
+   distance from the one above it, whichever combination the answers reveal. Hidden blocks are
+   display:none so they contribute nothing. Spacing lives here, not in inline styles, because
+   the reveal animation writes to inline margins. */
+#taxSec>*+*,#boTaxWrap>*+*,#pcTaxWrap>*+*{margin-top:22px}
+#taxSec .chips-wrap+.chips-wrap,#boTaxWrap .chips-wrap+.chips-wrap,#pcTaxWrap .chips-wrap+.chips-wrap{margin-top:22px}
+/* the "must be a tax resident" note belongs to the question above it, so it tucks in closer */
+#resStop,#boResStop,#pcResStop{margin-top:10px}
+/* inside a revealed field group the fgrid's own gap sets the rhythm, so the checkbox rows
+   don't add a second margin on top of it */
+#taxSec .consent,#boTaxWrap .consent,#pcTaxWrap .consent{margin-top:0}
 
 /* uploads */
 .upload{border:1.5px dashed var(--gray-300);border-radius:12px;padding:30px 20px;text-align:center;cursor:pointer;transition:all .12s;background:#fff}
@@ -455,6 +497,13 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
 .btn-primary[disabled]{background:var(--gray-200);color:var(--gray-500);cursor:not-allowed}
 .btn-secondary{background:#fff;color:var(--gray-700);border:1px solid var(--gray-300);width:100%}
 .btn-secondary:hover{border-color:var(--gray-400);background:var(--gray-50)}
+/* an action that just succeeded: holds a green confirmation for a moment, no longer clickable */
+.btn.btn-done,.btn.btn-done[disabled]{background:var(--success-50);color:var(--success-700);border-color:transparent;cursor:default}
+/* destructive action: the semantic error red, never the brand green */
+.btn-danger{background:var(--error-600);color:#fff;width:100%}
+.btn-danger:hover{background:var(--error-700)}
+/* dark mode flips error-600 to a light pink, so the label goes dark to keep contrast */
+[data-theme="dark"] .btn-danger{color:#2a0a12}
 .btn-link{background:none;border:none;font-size:15px;font-weight:600;color:var(--gray-700);text-decoration:underline;text-underline-offset:3px;padding:10px 4px}
 .btn-sm{height:44px;font-size:14.5px;padding:0 20px;width:auto}
 .continue-wrap{margin-top:56px;display:flex;gap:12px}
@@ -1087,6 +1136,8 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
 
 /* required-field asterisk (replaces "(required)"/"(optional)" labels) */
 .req-star{color:var(--error-500);font-weight:600;margin-left:1px}
+/* keeps a required marker from wrapping onto its own line after a long question */
+.nb{white-space:nowrap}
 .field label .req-star{margin-left:2px}
 .field.invalid label .req-star,.q.invalid .req-star,.chips-wrap.invalid .req-star{color:var(--error-600)}
 
@@ -1455,6 +1506,18 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
 @media (prefers-reduced-motion:reduce){
   .who-menu,.cc-menu,.settings-pop,.who-menu.hidden,.cc-menu.hidden,.settings-pop.hidden{transition:none;transform:none}
 }
+
+/* ---------- in-place drawer transitions ---------- */
+/* The person drawer reshapes itself as roles are picked: a director-only entry drops the
+   stepper strip, the email and phone fields, and the "I am this person" switch. smoothToggle()
+   in JS animates height + margin + opacity on those, so whatever stays glides up into the
+   gap instead of snapping. This keyframe covers the one case that isn't a show/hide — the
+   stepper items themselves changing while the strip stays open. */
+@keyframes drStepIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.dr-steps.steps-in .dr-step{animation:drStepIn .24s cubic-bezier(.22,.61,.2,1) both}
+/* the primary action greys out until the page's required fields are in */
+.dr-foot .btn-primary[disabled]{background:var(--gray-200);color:var(--gray-500);cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){.dr-steps.steps-in .dr-step{animation:none}}
 
 /* ---------- page skeleton loading ---------- */
 /* each skeleton mirrors its page's real layout so nothing jumps when content lands */
@@ -2076,37 +2139,40 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
               <div class="hidden" id="pcTaxWrap" style="margin-top:18px;max-width:560px">
                 <p class="fhelp" id="pcTaxIntro" style="margin:0 0 12px 2px"></p>
                 <div class="chips-wrap" id="pcResQ1Wrap">
-                  <div class="chips-label">Is this person a U.S. person or a non-resident of Canada?<span class="req-star">*</span></div>
+                  <div class="chips-label">Are they a tax resident of Canada?<span class="req-star">*</span></div>
                   <div class="chips" id="pcResQ1Seg">
                     <label class="chip" data-pcres="Yes"><span>Yes</span></label>
                     <label class="chip" data-pcres="No"><span>No</span></label>
                   </div>
                 </div>
-                <div class="chips-wrap hidden" id="pcResQ2Wrap" style="margin-top:18px">
-                  <div class="chips-label">Are they a U.S. person?<span class="req-star">*</span></div>
+                <!-- Canadian tax residency is mandatory for the designated account owner too -->
+                <p class="fhelp hidden" id="pcResStop" style="color:var(--error-600);font-weight:600">This person must be a tax resident of Canada to proceed.</p>
+                <div class="chips-wrap hidden" id="pcResQ2Wrap">
+                  <div class="chips-label">Are they a tax resident or a citizen of the United <span class="nb">States?<span class="req-star">*</span></span></div>
                   <div class="chips" id="pcResQ2Seg">
                     <label class="chip" data-pcusp="Yes"><span>Yes</span></label>
                     <label class="chip" data-pcusp="No"><span>No</span></label>
                   </div>
                 </div>
-                <div class="fgrid hidden" id="pcTaxIdWrap" style="margin-top:18px">
+                <div class="chips-wrap hidden" id="pcOtherJurWrap">
+                  <div class="chips-label">Are they a tax resident of a jurisdiction other than Canada or the United <span class="nb">States?<span class="req-star">*</span></span></div>
+                  <div class="chips" id="pcOtherJurSeg">
+                    <label class="chip" data-pcojr="Yes"><span>Yes</span></label>
+                    <label class="chip" data-pcojr="No"><span>No</span></label>
+                  </div>
+                </div>
+                <!-- one SIN covers both follow-ups -->
+                <div class="fgrid hidden" id="pcTaxIdWrap">
                   <div class="field" id="pcSinWrap"><input id="pc-sin" inputmode="numeric" maxlength="11"><label for="pc-sin">Canadian Social Insurance Number (SIN)<span class="req-star">*</span></label><span class="err-dot">!</span></div>
                   <label class="consent" style="margin:0"><input type="checkbox" id="pc-noSin"><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:12.5px;color:var(--gray-500)">I don&rsquo;t have a SIN</span></label>
-                  <div class="field hidden" id="pcTinWrap"><input id="pc-tin"><label for="pc-tin">US Taxpayer Identification Number (TIN)<span class="req-star">*</span></label><span class="err-dot">!</span></div>
+                  <div class="field hidden" id="pcTinWrap"><input id="pc-tin"><label for="pc-tin">US Taxpayer Identification Number (TIN or SSN)<span class="req-star">*</span></label><span class="err-dot">!</span></div>
                   <label class="consent hidden" id="pcNoTinWrap" style="margin:0"><input type="checkbox" id="pc-noTin"><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:12.5px;color:var(--gray-500)">I don&rsquo;t have a US TIN</span></label>
                   <div class="chips-wrap hidden" id="pcTinAppliedWrap">
                     <div class="chips-label">Have they applied for a US TIN?<span class="req-star">*</span></div>
                     <div class="chips" id="pcTinAppliedSeg"><label class="chip" data-pctinapp="Yes"><span>Yes</span></label><label class="chip" data-pctinapp="No"><span>No</span></label></div>
                   </div>
                 </div>
-                <div class="chips-wrap" id="pcOtherJurWrap" style="margin-top:24px">
-                  <div class="chips-label">Is this person a tax resident of a jurisdiction other than Canada or the US?<span class="req-star">*</span></div>
-                  <div class="chips" id="pcOtherJurSeg">
-                    <label class="chip" data-pcojr="Yes"><span>Yes</span></label>
-                    <label class="chip" data-pcojr="No"><span>No</span></label>
-                  </div>
-                </div>
-                <div class="fgrid hidden" id="pcOtherTaxWrap" style="margin-top:18px">
+                <div class="fgrid hidden" id="pcOtherTaxWrap">
                   <div class="field"><select id="pc-taxCountry"></select><label for="pc-taxCountry">Country of tax residency<span class="req-star">*</span></label><span class="chev">&#9662;</span><span class="err-dot">!</span></div>
                   <div class="field"><input id="pc-taxIdOther"><label for="pc-taxIdOther">Tax ID for that jurisdiction<span class="req-star">*</span></label><span class="err-dot">!</span></div>
                 </div>
@@ -2341,7 +2407,7 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
     </div>
     <!-- who completes the rest? (shown only for a beneficial owner / authorized signer who isn't the applicant) -->
     <div class="dr-sec hidden" id="secIntro">
-      <h3>Who completes the rest?</h3>
+      <h3>Who completes tax details?</h3>
       <div class="roles-wrap">
         <div class="rolecard" id="introSelf"><div><div class="rt">Complete on behalf of this person</div></div><div style="flex:1"></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray-400)"><polyline points="9 18 15 12 9 6"/></svg></div>
         <div class="rolecard" id="introInvite"><div><div class="rt">Send invite link for them to complete</div></div><div style="flex:1"></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--gray-400)"><polyline points="9 18 15 12 9 6"/></svg></div>
@@ -2397,14 +2463,6 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
       </div>
     </div>
 
-    <!-- social presence: LinkedIn, shown at the bottom of the confirm / their-details steps -->
-    <div class="dr-sec" id="socialSec">
-      <h3>Social presence</h3>
-      <div class="fgrid">
-        <div class="field"><input id="d-linkedin" type="url" autocapitalize="off" spellcheck="false" placeholder="https://linkedin.com/in/yourname"><label for="d-linkedin">LinkedIn profile <span class="info-tip" tabindex="0">?<span class="tipbox">We collect this information to help us identify you or your company.</span></span></label></div>
-      </div>
-    </div>
-
     <div class="dr-sec hidden" id="secConfirm">
       <p class="desc" id="confirmDesc" style="margin-top:2px">We filled in what we could read from your ID. Please check it&rsquo;s correct and complete anything missing.</p>
       <div class="dr-callout hidden" id="idCapturedNote"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Your date of birth and home address were captured from your ID.</span></div>
@@ -2416,41 +2474,44 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
     <div class="dr-sec" id="taxSec">
       <h3>Tax details</h3>
       <div class="chips-wrap" id="resQ1Wrap">
-        <div class="chips-label">Is this contact a U.S. person or a non-resident of Canada?<span class="req-star">*</span></div>
+        <div class="chips-label">Are they a tax resident of Canada?<span class="req-star">*</span></div>
         <div class="chips" id="resQ1Seg">
           <label class="chip" data-res="Yes"><span>Yes</span></label>
           <label class="chip" data-res="No"><span>No</span></label>
         </div>
       </div>
-      <div class="chips-wrap hidden" id="resQ2Wrap" style="margin-top:20px">
-        <div class="chips-label">Are they a U.S. person?<span class="req-star">*</span></div>
+      <!-- Canadian tax residency is mandatory: a No stops this person here -->
+      <p class="fhelp hidden" id="resStop" style="color:var(--error-600);font-weight:600">This beneficial owner must be a tax resident of Canada to proceed.</p>
+      <div class="chips-wrap hidden" id="resQ2Wrap">
+        <div class="chips-label">Are they a tax resident or a citizen of the United <span class="nb">States?<span class="req-star">*</span></span></div>
         <div class="chips" id="resQ2Seg">
           <label class="chip" data-usp="Yes"><span>Yes</span></label>
           <label class="chip" data-usp="No"><span>No</span></label>
         </div>
       </div>
-      <div class="fgrid hidden" id="taxIdWrap" style="margin-top:20px">
+      <div class="chips-wrap hidden" id="otherJurWrap">
+        <div class="chips-label">Are they a tax resident of a jurisdiction other than Canada or the United <span class="nb">States?<span class="req-star">*</span></span></div>
+        <div class="chips" id="otherJurSeg">
+          <label class="chip" data-ojr="Yes"><span>Yes</span></label>
+          <label class="chip" data-ojr="No"><span>No</span></label>
+        </div>
+      </div>
+      <!-- both follow-ups need the SIN, so it is asked once, below whichever of them is Yes -->
+      <div class="fgrid hidden" id="taxIdWrap">
         <div class="field" id="sinWrap"><input id="d-sin" inputmode="numeric" maxlength="11"><label for="d-sin">Canadian Social Insurance Number (SIN)<span class="req-star">*</span></label><span class="err-dot">!</span></div>
         <label class="consent" id="noSinWrap" style="margin:0">
           <input type="checkbox" id="d-noSin">
           <span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
           <span style="font-size:12.5px;color:var(--gray-500)">I don&rsquo;t have a SIN</span>
         </label>
-        <div class="field hidden" id="tinWrap"><input id="d-tin"><label for="d-tin">US Taxpayer Identification Number (TIN)<span class="req-star">*</span></label><span class="err-dot">!</span></div>
+        <div class="field hidden" id="tinWrap"><input id="d-tin"><label for="d-tin">US Taxpayer Identification Number (TIN or SSN)<span class="req-star">*</span></label><span class="err-dot">!</span></div>
         <label class="consent hidden" id="noTinWrap" style="margin:0"><input type="checkbox" id="d-noTin"><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:12.5px;color:var(--gray-500)">I don&rsquo;t have a US TIN</span></label>
         <div class="chips-wrap hidden" id="tinAppliedWrap">
           <div class="chips-label">Have they applied for a US TIN?<span class="req-star">*</span></div>
           <div class="chips" id="tinAppliedSeg"><label class="chip" data-tinapp="Yes"><span>Yes</span></label><label class="chip" data-tinapp="No"><span>No</span></label></div>
         </div>
       </div>
-      <div class="chips-wrap" id="otherJurWrap" style="margin-top:24px">
-        <div class="chips-label">Is this person a tax resident of a jurisdiction other than Canada or the US?<span class="req-star">*</span></div>
-        <div class="chips" id="otherJurSeg">
-          <label class="chip" data-ojr="Yes"><span>Yes</span></label>
-          <label class="chip" data-ojr="No"><span>No</span></label>
-        </div>
-      </div>
-      <div class="fgrid hidden" id="otherTaxWrap" style="margin-top:20px">
+      <div class="fgrid hidden" id="otherTaxWrap">
         <div class="field"><select id="d-taxCountry"></select><label for="d-taxCountry">Country of tax residency<span class="req-star">*</span></label><span class="chev">&#9662;</span><span class="err-dot">!</span></div>
         <div class="field"><input id="d-taxIdOther"><label for="d-taxIdOther">Tax ID for that jurisdiction<span class="req-star">*</span></label><span class="err-dot">!</span></div>
       </div>
@@ -2492,11 +2553,11 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
   </div>
 </aside>
 
-<!-- related-business modal: the slimmed field set (name, jurisdiction, entity type, relationship, ownership/control %) -->
+<!-- related-business modal: the slimmed field set (name, jurisdiction, entity type, relationship, ownership %) -->
 <aside id="rbModal" class="hidden" role="dialog" aria-modal="true" aria-label="Add related business">
   <div class="dr-head">
     <h2 class="dr-title" id="rbmTitle">Add related business</h2>
-    <p class="dr-sub">A business entity that owns or controls part of your company</p>
+    <p class="dr-sub">A business entity related to your company</p>
     <button class="dr-x" id="rbmClose" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
   </div>
   <div class="dr-body">
@@ -2509,10 +2570,7 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
           <div class="field"><select id="rbm-entityType"></select><label for="rbm-entityType">Type of entity<span class="req-star">*</span></label><span class="chev">&#9662;</span><span class="err-dot">!</span></div>
         </div>
         <div class="field"><select id="rbm-relType"></select><label for="rbm-relType">Relationship to your company<span class="req-star">*</span><span class="info-tip" tabindex="0">?<span class="tipbox"><strong>Parent company</strong>: owns a controlling stake in your company<br><strong>Affiliate company</strong>: shares common ownership with your company<br><strong>Subsidiary company</strong>: a company your business owns or controls</span></span></label><span class="chev">&#9662;</span><span class="err-dot">!</span></div>
-        <div class="row">
-          <div class="field has-pct"><input id="rbm-pct" inputmode="numeric" maxlength="3"><label for="rbm-pct">Ownership percentage<span class="req-star">*</span></label><span class="pct-suffix">%</span><span class="err-dot">!</span></div>
-          <div class="field"><select id="rbm-pctType"></select><label for="rbm-pctType">Ownership or control<span class="req-star">*</span></label><span class="chev">&#9662;</span><span class="err-dot">!</span></div>
-        </div>
+        <div class="field has-pct"><input id="rbm-pct" inputmode="numeric" maxlength="3"><label for="rbm-pct">Ownership percentage<span class="req-star">*</span></label><span class="pct-suffix">%</span><span class="err-dot">!</span></div>
         <p class="fhelp" id="rbmBoNote" style="margin-top:2px">If this business owns more than 25% of your company, you'll add its beneficial owners after saving.</p>
       </div>
     </div>
@@ -2545,28 +2603,31 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
       <div class="hidden" id="boTaxWrap" style="margin-top:20px;border-top:1px solid var(--gray-200);padding-top:20px">
         <h3 style="font-size:15px;font-weight:600;margin-bottom:14px">Tax details</h3>
         <div class="chips-wrap" id="boResQ1Wrap">
-          <div class="chips-label">Is this person a U.S. person or a non-resident of Canada?<span class="req-star">*</span></div>
+          <div class="chips-label">Are they a tax resident of Canada?<span class="req-star">*</span></div>
           <div class="chips" id="boResQ1Seg"><label class="chip" data-bores="Yes"><span>Yes</span></label><label class="chip" data-bores="No"><span>No</span></label></div>
         </div>
-        <div class="chips-wrap hidden" id="boResQ2Wrap" style="margin-top:18px">
-          <div class="chips-label">Are they a U.S. person?<span class="req-star">*</span></div>
+        <!-- Canadian tax residency is mandatory: a No stops this owner here -->
+        <p class="fhelp hidden" id="boResStop" style="color:var(--error-600);font-weight:600">This beneficial owner must be a tax resident of Canada to proceed.</p>
+        <div class="chips-wrap hidden" id="boResQ2Wrap">
+          <div class="chips-label">Are they a tax resident or a citizen of the United <span class="nb">States?<span class="req-star">*</span></span></div>
           <div class="chips" id="boResQ2Seg"><label class="chip" data-bousp="Yes"><span>Yes</span></label><label class="chip" data-bousp="No"><span>No</span></label></div>
         </div>
-        <div class="fgrid hidden" id="boTaxIdWrap" style="margin-top:18px">
+        <div class="chips-wrap hidden" id="boOtherJurWrap">
+          <div class="chips-label">Are they a tax resident of a jurisdiction other than Canada or the United <span class="nb">States?<span class="req-star">*</span></span></div>
+          <div class="chips" id="boOtherJurSeg"><label class="chip" data-boojr="Yes"><span>Yes</span></label><label class="chip" data-boojr="No"><span>No</span></label></div>
+        </div>
+        <!-- one SIN covers both follow-ups -->
+        <div class="fgrid hidden" id="boTaxIdWrap">
           <div class="field" id="boSinWrap"><input id="bo-sin" inputmode="numeric" maxlength="11"><label for="bo-sin">Canadian Social Insurance Number (SIN)<span class="req-star">*</span></label><span class="err-dot">!</span></div>
           <label class="consent" style="margin:0"><input type="checkbox" id="bo-noSin"><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:12.5px;color:var(--gray-500)">I don&rsquo;t have a SIN</span></label>
-          <div class="field hidden" id="boTinWrap"><input id="bo-tin"><label for="bo-tin">US Taxpayer Identification Number (TIN)<span class="req-star">*</span></label><span class="err-dot">!</span></div>
+          <div class="field hidden" id="boTinWrap"><input id="bo-tin"><label for="bo-tin">US Taxpayer Identification Number (TIN or SSN)<span class="req-star">*</span></label><span class="err-dot">!</span></div>
           <label class="consent hidden" id="boNoTinWrap" style="margin:0"><input type="checkbox" id="bo-noTin"><span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span style="font-size:12.5px;color:var(--gray-500)">I don&rsquo;t have a US TIN</span></label>
           <div class="chips-wrap hidden" id="boTinAppliedWrap">
             <div class="chips-label">Have they applied for a US TIN?<span class="req-star">*</span></div>
             <div class="chips" id="boTinAppliedSeg"><label class="chip" data-botinapp="Yes"><span>Yes</span></label><label class="chip" data-botinapp="No"><span>No</span></label></div>
           </div>
         </div>
-        <div class="chips-wrap" id="boOtherJurWrap" style="margin-top:24px">
-          <div class="chips-label">Is this person a tax resident of a jurisdiction other than Canada or the US?<span class="req-star">*</span></div>
-          <div class="chips" id="boOtherJurSeg"><label class="chip" data-boojr="Yes"><span>Yes</span></label><label class="chip" data-boojr="No"><span>No</span></label></div>
-        </div>
-        <div class="fgrid hidden" id="boOtherTaxWrap" style="margin-top:18px">
+        <div class="fgrid hidden" id="boOtherTaxWrap">
           <div class="field"><select id="bo-taxCountry"></select><label for="bo-taxCountry">Country of tax residency<span class="req-star">*</span></label><span class="chev">&#9662;</span><span class="err-dot">!</span></div>
           <div class="field"><input id="bo-taxIdOther"><label for="bo-taxIdOther">Tax ID for that jurisdiction<span class="req-star">*</span></label><span class="err-dot">!</span></div>
         </div>
@@ -2668,6 +2729,39 @@ ul.accepts li::before{content:"";flex:0 0 14px;height:14px;margin-top:3px;backgr
     </div>
     <div class="rcm-body" id="rcmBody"></div>
     <div class="rcm-foot" id="rcmFoot"></div>
+  </div>
+</div>
+
+<!-- the applicant's own ID check, run right here in the waiting room: the verification session
+     is embedded, so they never leave the page (the alternative is texting themselves the link) -->
+<div id="idvNowOverlay" class="hidden" style="position:fixed;inset:0;background:rgba(18,25,38,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div class="modal" style="max-width:460px;width:100%" role="dialog" aria-modal="true" aria-labelledby="idvNowTitle">
+    <div class="m-body">
+      <h3 id="idvNowTitle">Verify your identity</h3>
+      <p class="fhelp" style="margin:4px 0 0">A live ID and facial check, in this window.</p>
+      <!-- the embedded verification session: its own chrome so it reads as the provider's flow -->
+      <div class="idv-embed">
+        <div class="idv-embed-bar"><span class="idv-embed-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span id="idvNowUrl">verify.bankonloop.com</span></div>
+        <div class="idv-embed-body" id="idvNowBody"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px">
+        <button class="btn btn-secondary btn-sm" id="idvNowClose" style="width:auto">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- delete confirmation: a person or a related business is gone for good, so ask first -->
+<div id="delConfirmOverlay" class="hidden" style="position:fixed;inset:0;background:rgba(18,25,38,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div class="modal" style="max-width:440px;width:100%" role="dialog" aria-modal="true" aria-labelledby="delConfirmTitle">
+    <div class="m-body">
+      <h3 id="delConfirmTitle">Are you sure?</h3>
+      <p>Deleted contacts cannot be restored</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:24px">
+        <button class="btn btn-secondary btn-sm" id="delConfirmBack">Back</button>
+        <button class="btn btn-danger btn-sm" id="delConfirmGo">Delete</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2849,7 +2943,7 @@ var SUBIND = {
   'Other':['Other']
 };
 var RELTYPES = ['Parent company','Affiliate company','Subsidiary company'];
-/* related-business ownership vs control, and its jurisdiction list (provinces/federal, plus outside Canada) */
+/* beneficial-owner ownership vs control, and the related-business jurisdiction list (provinces/federal, plus outside Canada) */
 var PCT_TYPES = ['Ownership','Control'];
 function relBizJurisdictions(){return jurisdictionOpts().concat(['Outside Canada']);}
 var USES = ['Collecting revenue','Managing expenses','Treasury management','Foreign exchange','Credit cards','Making payments on behalf of third parties','Investments','Savings'];
@@ -3298,15 +3392,15 @@ function ageOf(dob){
   if(m<0||(m===0&&t.getDate()<d.getDate()))a--;
   return a;
 }
-var RB_LABELS={name:'Legal name',jurisdiction:'Jurisdiction',entityType:'Type of entity',relType:'Relationship',pct:'Percentage',pctType:'Ownership or control'};
+var RB_LABELS={name:'Legal name',jurisdiction:'Jurisdiction',entityType:'Type of entity',relType:'Relationship',pct:'Percentage'};
 var BO_LABELS={name:'Full name',pct:'Percentage',pctType:'Ownership or control'};
 function labelFor(k){
   if(k.indexOf('idv:')===0){var p=S.f.individuals[+k.slice(4)];return 'Live ID verification for '+(p?indName(p):'a contact');}
   if(k==='relBizNone')return 'At least one related business';
   if(k==='benOwnerRequired')return 'At least one beneficial owner (25% or more)';
   if(k==='pcSin')return 'SIN for the primary responsible person';
-  if(k==='pcResidency')return 'Residency of the primary responsible person';
-  if(k==='pcUSPerson')return 'U.S. person status of the primary responsible person';
+  if(k==='pcResidency')return 'Canadian tax residency of the primary responsible person';
+  if(k==='pcUSPerson')return 'US tax residency or citizenship of the primary responsible person';
   if(k==='pcTin')return 'US TIN for the primary responsible person';
   if(k==='pcTinApplied')return 'US TIN application status of the primary responsible person';
   if(k==='pcOtherJur')return 'Other tax residency of the primary responsible person';
@@ -3333,6 +3427,10 @@ function docRequirements(){
 }
 function docScreenKey(){return [S.f.entityType,S.f.relBiz].join('|');}
 function fmtDate(ts){return new Date(ts).toLocaleDateString('en-CA',{month:'long',day:'numeric'});}
+/* "July 27 at 12:41 PM" — used for "last sent" timestamps */
+function fmtDateTime(ts){
+  return fmtDate(ts)+' at '+new Date(ts).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
 
 /* missing-field computation, per page */
 function missingPage(id){
@@ -3357,26 +3455,29 @@ function missingPage(id){
     if(f.individuals.some(function(p){return (p.roles||[]).indexOf('Authorized signer')>=0;})&&!f.primaryController)m.push('primaryController');
     /* no beneficial owner + a primary person selected → collect that person's residency + tax details */
     if(pcTaxNeeded()){var pc=pcSelectedIndividual();if(pc){
-      if(!pc.residency)m.push('pcResidency');
-      else if(pc.residency==='Yes'){
+      /* Q1: they must be a tax resident of Canada — a No blocks submission */
+      if(pc.residency!=='Yes')m.push('pcResidency');
+      else{
         if(!pc.usPerson)m.push('pcUSPerson');
-        if(!pc.noSin&&!String(pc.sin||'').trim())m.push('pcSin');
-        if(pc.usPerson==='Yes'){/* US person: TIN required, or state whether they applied */
+        if(!pc.otherJur)m.push('pcOtherJur');
+        var pcUsp=pc.usPerson==='Yes',pcOther=pc.otherJur==='Yes';
+        /* the SIN is asked once, for whichever follow-up applies */
+        if((pcUsp||pcOther)&&!pc.noSin&&!String(pc.sin||'').trim())m.push('pcSin');
+        if(pcUsp){/* US person: TIN required, or state whether they applied */
           if(!pc.noTin){if(!String(pc.tin||'').trim())m.push('pcTin');}
           else if(!pc.tinApplied)m.push('pcTinApplied');
         }
-      }
-      if(!pc.otherJur)m.push('pcOtherJur');
-      else if(pc.otherJur==='Yes'){
-        if(!String(pc.taxCountry||'').trim())m.push('pcTaxCountry');
-        if(!String(pc.taxIdOther||'').trim())m.push('pcTaxIdOther');
+        if(pcOther){
+          if(!String(pc.taxCountry||'').trim())m.push('pcTaxCountry');
+          if(!String(pc.taxIdOther||'').trim())m.push('pcTaxIdOther');
+        }
       }
     }}
     if(!f.consent)m.push('consent');
     if(f.relBiz==='Yes'){
       if(!(f.relBusinesses||[]).length)m.push('relBizNone');
       (f.relBusinesses||[]).forEach(function(b,i){
-        ['name','jurisdiction','entityType','relType','pct','pctType'].forEach(function(k){if(!b[k])m.push('rb:'+i+':'+k);});
+        ['name','jurisdiction','entityType','relType','pct'].forEach(function(k){if(!b[k])m.push('rb:'+i+':'+k);});
         /* a related business holding more than 25% must have its beneficial owners traced */
         if(relBizNeedsBOs(b)&&!((b.bos||[]).length))m.push('rb:'+i+':bos');
         (b.bos||[]).forEach(function(o,j){
@@ -3403,7 +3504,7 @@ function allMissing(){
 function requiredTotal(){
   return K_BUSINESS.length+(S.f.hasTradeName?1:0)
     +2
-    +(S.f.relBiz==='Yes'?((S.f.relBusinesses||[]).length?0:1)+(S.f.relBusinesses||[]).reduce(function(t,b){return t+6+(b.bos||[]).length*3;},0):0)
+    +(S.f.relBiz==='Yes'?((S.f.relBusinesses||[]).length?0:1)+(S.f.relBusinesses||[]).reduce(function(t,b){return t+5+(b.bos||[]).length*3;},0):0)
     +(docRequirements().length?1:0);
 }
 
@@ -3634,6 +3735,63 @@ function slideIn(elm,dir){
   void elm.offsetWidth;/* force reflow so a mid-animation retrigger restarts */
   elm.classList.add(dir==='back'?'slide-back':'slide-fwd');
   elm.addEventListener('animationend',function(){elm.classList.remove('slide-fwd','slide-back');},{once:true});
+}
+/* ---------- smooth show/hide ----------
+   .hidden is display:none, so toggling it snaps the layout. smoothToggle animates the
+   element's height, margin, and opacity to and from zero, then hands off to .hidden — the
+   surrounding content slides into (or out of) the gap. No-ops when the element is already
+   in the target state, when it isn't on screen to measure, or under reduced motion. */
+var SMOOTH_MS=240,SMOOTH_EASE='cubic-bezier(.22,.61,.2,1)';
+function motionOff(){return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}
+/* is this element actually on screen right now (not inside anything hidden)? */
+function shownEl(el){return !!(el&&el.offsetParent!==null);}
+var SMOOTH_PROPS=['transition','height','opacity','overflow','marginTop','marginBottom'];
+/* The animation writes inline styles, so the element's OWN inline styles have to be put back
+   afterwards — blanking them would erase authored spacing (an error note's margin-top, a
+   checkbox's margin:0) and quietly break the layout after the first toggle. */
+function smoothRewind(el){
+  var prev=el._smoothPrev;
+  SMOOTH_PROPS.forEach(function(k){el.style[k]=prev?(prev[k]||''):'';});
+}
+function smoothClear(el){
+  if(el._smoothTimer){clearTimeout(el._smoothTimer);el._smoothTimer=null;}
+  el._smoothTo=null;
+  smoothRewind(el);
+  el._smoothPrev=null;
+}
+function smoothToggle(el,hide){
+  if(!el)return;
+  hide=!!hide;
+  if(el._smoothTo===hide)return;/* already animating toward this state */
+  if(el._smoothTo===null||el._smoothTo===undefined){
+    if(hide===el.classList.contains('hidden'))return;/* already there */
+  }
+  /* first touch: remember the authored inline styles. Mid-flight: rewind to them, so the
+     next run measures real spacing rather than the frame we left behind. */
+  if(el._smoothPrev)smoothRewind(el);
+  else{var snap={};SMOOTH_PROPS.forEach(function(k){snap[k]=el.style[k]||'';});el._smoothPrev=snap;}
+  if(el._smoothTimer){clearTimeout(el._smoothTimer);el._smoothTimer=null;}
+  el._smoothTo=null;
+  if(motionOff()){el.classList.toggle('hidden',hide);smoothClear(el);return;}
+  if(!hide)el.classList.remove('hidden');
+  var h=el.getBoundingClientRect().height;
+  if(!h){/* nothing measurable (the drawer is closed, or an empty strip) — just toggle */
+    el.classList.toggle('hidden',hide);smoothClear(el);return;
+  }
+  var cs=getComputedStyle(el),mt=cs.marginTop,mb=cs.marginBottom;
+  var from=hide?[h+'px',mt,mb,'1']:['0px','0px','0px','0'];
+  var to=hide?['0px','0px','0px','0']:[h+'px',mt,mb,'1'];
+  el.style.overflow='hidden';
+  el.style.height=from[0];el.style.marginTop=from[1];el.style.marginBottom=from[2];el.style.opacity=from[3];
+  void el.offsetHeight;/* commit the start frame before transitioning */
+  el.style.transition='height '+SMOOTH_MS+'ms '+SMOOTH_EASE+',margin-top '+SMOOTH_MS+'ms '+SMOOTH_EASE
+    +',margin-bottom '+SMOOTH_MS+'ms '+SMOOTH_EASE+',opacity '+Math.round(SMOOTH_MS*0.7)+'ms ease';
+  el.style.height=to[0];el.style.marginTop=to[1];el.style.marginBottom=to[2];el.style.opacity=to[3];
+  el._smoothTo=hide;
+  el._smoothTimer=setTimeout(function(){
+    if(hide)el.classList.add('hidden');
+    smoothClear(el);
+  },SMOOTH_MS);
 }
 function viewDir(from,to){
   var a=VIEW_SEQ.indexOf(from),b=VIEW_SEQ.indexOf(to);
@@ -3987,13 +4145,25 @@ function syncRelBiz(){
   var hint=$('relBizHint');
   if(hint)hint.classList.toggle('hidden',S.f.relBiz!=='Yes'||!!rbBusinesses().length);
 }
+/* ---------- delete confirmation: nothing here is recoverable, so confirm before removing ---------- */
+var delConfirmFn=null;
+function askDelete(fn){
+  delConfirmFn=fn;
+  $('delConfirmOverlay').classList.remove('hidden');
+  var b=$('delConfirmGo');if(b)b.focus();
+}
+function closeDelConfirm(){delConfirmFn=null;$('delConfirmOverlay').classList.add('hidden');}
+function runDelConfirm(){var fn=delConfirmFn;closeDelConfirm();if(fn)fn();}
 /* ---------- related businesses: one clean array; each entry carries its own beneficial owners ---------- */
 function rbBusinesses(){return S.f.relBusinesses||(S.f.relBusinesses=[]);}
 function rbNum(v){var n=parseFloat(String(v==null?'':v).replace(/[^\d.]/g,''));return isNaN(n)?0:n;}
-/* a related business holding more than 25% must have its beneficial owners traced through to individuals */
-function relBizNeedsBOs(b){return rbNum(b&&b.pct)>25;}
+/* a related business holding more than 25% must have its beneficial owners traced through to
+   individuals — except a subsidiary, which your company owns rather than the other way round,
+   so there is no ownership chain above it to trace */
+function relBizIsSubsidiary(b){return !!b&&b.relType==='Subsidiary company';}
+function relBizNeedsBOs(b){return !relBizIsSubsidiary(b)&&rbNum(b&&b.pct)>25;}
 /* ---- related-business modal (single step; the slimmed field set) ---- */
-var RBM_KEYS=['name','jurisdiction','entityType','relType','pct','pctType'];
+var RBM_KEYS=['name','jurisdiction','entityType','relType','pct'];
 var rbmIdx=-1;
 function openRbModal(idx){
   rbmIdx=idx;
@@ -4003,7 +4173,7 @@ function openRbModal(idx){
   $('rbmErr').classList.add('hidden');
   $('rbmTitle').textContent=b?'Edit related business':'Add related business';
   $('rbmSave').textContent=b?'Save changes':'Add related business';
-  rbmSyncSave();
+  rbmSyncSave();rbmSyncBoNote();
   $('rbModal').classList.remove('hidden');$('drawerOverlay').classList.remove('hidden');
   document.body.style.overflow='hidden';updateChatVisibility();
   $('rbModal').querySelector('.dr-body').scrollTop=0;
@@ -4013,6 +4183,8 @@ function closeRbModal(){
   document.body.style.overflow='';updateChatVisibility();
 }
 function rbmSyncSave(){$('rbmSave').disabled=RBM_KEYS.some(function(k){return !$('rbm-'+k).value.trim();});}
+/* the beneficial-owner heads-up doesn't apply to a subsidiary — nothing above it to trace */
+function rbmSyncBoNote(){smoothToggle($('rbmBoNote'),$('rbm-relType').value==='Subsidiary company');}
 function rbmValidate(){
   var ok=true,first=null;$('rbmErr').classList.add('hidden');
   RBM_KEYS.forEach(function(k){
@@ -4047,15 +4219,14 @@ var boResidency='',boUSPerson='',boOtherJur='',boNoSin=false,boNoTin=false,boTin
 function boIsParent(){var b=rbBusinesses()[boBizIdx];return !!(b&&b.relType==='Parent company');}
 function boTaxOk(){
   if(!boIsParent())return true;
-  if(!boResidency)return false;
-  if(boResidency==='Yes'){
-    if(!boUSPerson)return false;
-    if(!boNoSin&&!$('bo-sin').value.trim())return false;
-    /* US person: a US TIN is required, or they must say whether they've applied */
-    if(boUSPerson==='Yes'&&!$('bo-tin').value.trim()&&!(boNoTin&&boTinApplied))return false;
-  }
-  if(!boOtherJur)return false;
-  if(boOtherJur==='Yes'&&(!$('bo-taxCountry').value.trim()||!$('bo-taxIdOther').value.trim()))return false;
+  if(boResidency!=='Yes')return false;/* Q1: must be a tax resident of Canada */
+  if(!boUSPerson)return false;/* Q2 */
+  if(!boOtherJur)return false;/* Q3 */
+  var usp=boUSPerson==='Yes',other=boOtherJur==='Yes';
+  if((usp||other)&&!boNoSin&&!$('bo-sin').value.trim())return false;/* one SIN for both */
+  /* US person: a US TIN is required, or they must say whether they've applied */
+  if(usp&&!$('bo-tin').value.trim()&&!(boNoTin&&boTinApplied))return false;
+  if(other&&(!$('bo-taxCountry').value.trim()||!$('bo-taxIdOther').value.trim()))return false;
   return true;
 }
 function syncBoTax(){
@@ -4063,15 +4234,18 @@ function syncBoTax(){
   var parent=boIsParent();
   wrap.classList.toggle('hidden',!parent);
   if(!parent)return;
-  var isYes=boResidency==='Yes';
-  $('boResQ2Wrap').classList.toggle('hidden',!isYes);
-  $('boTaxIdWrap').classList.toggle('hidden',!isYes);
-  $('boSinWrap').classList.toggle('hidden',boNoSin);
-  var usp=isYes&&boUSPerson==='Yes';/* US person: TIN required or explain */
-  $('boTinWrap').classList.toggle('hidden',!(usp&&!boNoTin));
-  $('boNoTinWrap').classList.toggle('hidden',!usp);
-  $('boTinAppliedWrap').classList.toggle('hidden',!(usp&&boNoTin));
-  $('boOtherTaxWrap').classList.toggle('hidden',boOtherJur!=='Yes');
+  var caYes=boResidency==='Yes';
+  smoothToggle($('boResStop'),boResidency!=='No');
+  smoothToggle($('boResQ2Wrap'),!caYes);
+  smoothToggle($('boOtherJurWrap'),!caYes);
+  var usp=caYes&&boUSPerson==='Yes';/* US person: TIN required or explain */
+  var other=caYes&&boOtherJur==='Yes';
+  smoothToggle($('boTaxIdWrap'),!(usp||other));
+  smoothToggle($('boSinWrap'),boNoSin);
+  smoothToggle($('boTinWrap'),!(usp&&!boNoTin));
+  smoothToggle($('boNoTinWrap'),!usp);
+  smoothToggle($('boTinAppliedWrap'),!(usp&&boNoTin));
+  smoothToggle($('boOtherTaxWrap'),!other);
 }
 function openBoModal(bizIdx,idx){
   boBizIdx=bizIdx;boIdx=idx;
@@ -4118,19 +4292,21 @@ function boValidate(){
   function badW(id){var w=$(id);if(w)w.classList.add('invalid');ok=false;first=first||w;}
   function badF(id){var w=$(id).closest('.field');w.classList.add('invalid');ok=false;first=first||w;}
   if(boIsParent()){
-    if(!boResidency)badW('boResQ1Wrap');
-    else if(boResidency==='Yes'){
+    /* Q1: not a Canadian tax resident (or unanswered) — nothing below it can help */
+    if(boResidency!=='Yes')badW('boResQ1Wrap');
+    else{
       if(!boUSPerson)badW('boResQ2Wrap');
-      if(!boNoSin&&!$('bo-sin').value.trim())badF('bo-sin');
-      if(boUSPerson==='Yes'){/* US person: TIN required, or must state whether they applied */
+      if(!boOtherJur)badW('boOtherJurWrap');
+      var bUsp=boUSPerson==='Yes',bOther=boOtherJur==='Yes';
+      if((bUsp||bOther)&&!boNoSin&&!$('bo-sin').value.trim())badF('bo-sin');/* one SIN for both */
+      if(bUsp){/* US: TIN required, or must state whether they applied */
         if(!boNoTin){if(!$('bo-tin').value.trim())badF('bo-tin');}
         else if(!boTinApplied)badW('boTinAppliedWrap');
       }
-    }
-    if(!boOtherJur)badW('boOtherJurWrap');
-    else if(boOtherJur==='Yes'){
-      if(!$('bo-taxCountry').value.trim())badF('bo-taxCountry');
-      if(!$('bo-taxIdOther').value.trim())badF('bo-taxIdOther');
+      if(bOther){
+        if(!$('bo-taxCountry').value.trim())badF('bo-taxCountry');
+        if(!$('bo-taxIdOther').value.trim())badF('bo-taxIdOther');
+      }
     }
   }
   if(!ok){var e=$('boErr');e.textContent='Please complete the highlighted fields.';e.classList.remove('hidden');if(first)first.scrollIntoView({behavior:'smooth',block:'center'});}
@@ -4144,15 +4320,15 @@ function saveBoModal(){
   BO_KEYS.forEach(function(k){o[k]=$('bo-'+k).value.trim();});
   if(boIsParent()){
     var yes=boResidency==='Yes';
+    var usp=yes&&boUSPerson==='Yes',other=yes&&boOtherJur==='Yes';
     o.residency=boResidency;o.usPerson=yes?boUSPerson:'';
-    o.sin=(yes&&!boNoSin)?$('bo-sin').value.trim():'';o.noSin=yes?boNoSin:false;
-    var usp=yes&&boUSPerson==='Yes';
+    o.sin=((usp||other)&&!boNoSin)?$('bo-sin').value.trim():'';o.noSin=(usp||other)?boNoSin:false;
     o.tin=(usp&&!boNoTin)?$('bo-tin').value.trim():'';
     o.noTin=usp?boNoTin:false;
     o.tinApplied=(usp&&boNoTin)?boTinApplied:'';
-    o.otherJur=boOtherJur;
-    o.taxCountry=(boOtherJur==='Yes')?$('bo-taxCountry').value.trim():'';
-    o.taxIdOther=(boOtherJur==='Yes')?$('bo-taxIdOther').value.trim():'';
+    o.otherJur=yes?boOtherJur:'';
+    o.taxCountry=other?$('bo-taxCountry').value.trim():'';
+    o.taxIdOther=other?$('bo-taxIdOther').value.trim():'';
   }
   if(boIdx<0)biz.bos.push(o);
   save();closeBoModal();renderIndividuals();
@@ -4352,6 +4528,15 @@ function personsChanged(){
     S.f.consent=false;
     var c=$('f-consent');if(c)c.checked=false;
   }
+  pruneGhostReasons();
+}
+/* A "why wasn't this person added?" answer only makes sense while they're still unadded.
+   Adding a registry contact drops their stored reason, so removing them again puts them back
+   in the recommended ghost state AND asks the question fresh rather than reusing a stale answer. */
+function pruneGhostReasons(){
+  var r=S.f.ghostReasons;if(!r)return;
+  var ghosts=unaddedGhosts().map(function(d){return d.first+' '+d.last;});
+  Object.keys(r).forEach(function(name){if(ghosts.indexOf(name)<0)delete r[name];});
 }
 /* the contacts page is an organization chart: the company on top, related persons
    in a column on its lower left, related businesses on its lower right. The add
@@ -4396,23 +4581,27 @@ function syncPcTax(){
   var p=pcSelectedIndividual();
   var res=p?(p.residency||''):'',usp=p?(p.usPerson||''):'',ojr=p?(p.otherJur||''):'',noSin=!!(p&&p.noSin);
   var noTin=!!(p&&p.noTin),tinApplied=p?(p.tinApplied||''):'';
-  var isYes=res==='Yes';
+  var caYes=res==='Yes';
   var intro=$('pcTaxIntro');if(intro)intro.textContent='No beneficial owner was added, so '+(p?indName(p):'this person')+' is the designated account owner — please provide their tax details.';
   document.querySelectorAll('#pcResQ1Seg .chip').forEach(function(c){c.classList.toggle('on',c.dataset.pcres===res);});
   document.querySelectorAll('#pcResQ2Seg .chip').forEach(function(c){c.classList.toggle('on',c.dataset.pcusp===usp);});
   document.querySelectorAll('#pcTinAppliedSeg .chip').forEach(function(c){c.classList.toggle('on',c.dataset.pctinapp===tinApplied);});
   document.querySelectorAll('#pcOtherJurSeg .chip').forEach(function(c){c.classList.toggle('on',c.dataset.pcojr===ojr);});
-  var q2=$('pcResQ2Wrap');if(q2)q2.classList.toggle('hidden',!isYes);
-  var tidw=$('pcTaxIdWrap');if(tidw)tidw.classList.toggle('hidden',!isYes);
+  /* Q1 gates the rest; a No stops the flow with the note under it */
+  smoothToggle($('pcResStop'),res!=='No');
+  smoothToggle($('pcResQ2Wrap'),!caYes);
+  smoothToggle($('pcOtherJurWrap'),!caYes);
+  var usp2=caYes&&usp==='Yes';/* US person: TIN required or explain */
+  var other=caYes&&ojr==='Yes';
+  smoothToggle($('pcTaxIdWrap'),!(usp2||other));/* the SIN block serves both follow-ups */
   var noSinBox=$('pc-noSin');if(noSinBox)noSinBox.checked=noSin;
-  var sinInp=$('pc-sin');if(sinInp){sinInp.value=noSin?'':((p&&p.sin)||'');sinInp.closest('.field').classList.toggle('filled',!!sinInp.value);sinInp.closest('.field').classList.toggle('hidden',noSin);}
-  var usp2=isYes&&usp==='Yes';/* US person: TIN required or explain */
-  var tinF=$('pcTinWrap');if(tinF)tinF.classList.toggle('hidden',!(usp2&&!noTin));
+  var sinInp=$('pc-sin');if(sinInp){sinInp.value=noSin?'':((p&&p.sin)||'');sinInp.closest('.field').classList.toggle('filled',!!sinInp.value);smoothToggle(sinInp.closest('.field'),noSin);}
+  smoothToggle($('pcTinWrap'),!(usp2&&!noTin));
   var tinInp=$('pc-tin');if(tinInp){tinInp.value=(p&&p.tin)||'';tinInp.closest('.field').classList.toggle('filled',!!tinInp.value);}
   var noTinBox=$('pc-noTin');if(noTinBox)noTinBox.checked=noTin;
-  var pcntw=$('pcNoTinWrap');if(pcntw)pcntw.classList.toggle('hidden',!usp2);
-  var pctaw=$('pcTinAppliedWrap');if(pctaw)pctaw.classList.toggle('hidden',!(usp2&&noTin));
-  var ojw=$('pcOtherTaxWrap');if(ojw)ojw.classList.toggle('hidden',ojr!=='Yes');
+  smoothToggle($('pcNoTinWrap'),!usp2);
+  smoothToggle($('pcTinAppliedWrap'),!(usp2&&noTin));
+  smoothToggle($('pcOtherTaxWrap'),!other);
   var pcC=$('pc-taxCountry');if(pcC){if(!pcC.options.length)fillSelect(pcC,TAX_COUNTRIES);pcC.value=(p&&p.taxCountry)||'';pcC.closest('.field').classList.toggle('filled',!!pcC.value);}
   var pcTid=$('pc-taxIdOther');if(pcTid){pcTid.value=(p&&p.taxIdOther)||'';pcTid.closest('.field').classList.toggle('filled',!!pcTid.value);}
 }
@@ -4455,7 +4644,10 @@ function renderIndividuals(){
       n.title='Identity verified. This person can no longer be edited. Delete to remove them.';
     }
     n.onclick=function(e){if(locked||e.target.closest('[data-oa="del"]'))return;openDrawer(i);};
-    n.querySelector('[data-oa="del"]').onclick=function(e){e.stopPropagation();S.f.individuals.splice(i,1);personsChanged();save();renderIndividuals();};
+    n.querySelector('[data-oa="del"]').onclick=function(e){
+      e.stopPropagation();
+      askDelete(function(){S.f.individuals.splice(i,1);personsChanged();save();renderIndividuals();});
+    };
     left.appendChild(n);
   });
   (S.regDirectors||[]).forEach(function(d){
@@ -4485,15 +4677,18 @@ function renderIndividuals(){
   addRb.onclick=function(){openRbModal(-1);};
   right.appendChild(addRb);
   rbBusinesses().forEach(function(b,bi){
-    var pctTxt=b.pct?esc(b.pct)+'%'+(b.pctType?(b.pctType==='Control'?', ':' ')+esc(b.pctType.toLowerCase()):''):'';
+    var pctTxt=b.pct?esc(b.pct)+'% ownership':'';
     var sub=pctTxt+((pctTxt&&b.relType)?' &middot; ':'')+(b.relType?esc(b.relType):'')||'Related business';
     var block=el('div','rb-block');
     var head=el('div','rb-head',
       '<div class="bw"><div class="nm">'+esc(b.name||'Related business')+'</div><div class="rl" title="'+esc(sub)+'">'+sub+'</div></div>'+ocActs(esc(b.name||'related business')));
     head.querySelector('[data-oa="edit"]').onclick=function(e){e.stopPropagation();openRbModal(bi);};
-    head.querySelector('[data-oa="del"]').onclick=function(e){e.stopPropagation();deleteRelBiz(bi);};
+    head.querySelector('[data-oa="del"]').onclick=function(e){e.stopPropagation();askDelete(function(){deleteRelBiz(bi);});};
     head.onclick=function(e){if(e.target.closest('[data-oa]'))return;openRbModal(bi);};
     block.appendChild(head);
+    /* a subsidiary needs no beneficial owners, so the whole block is dropped — unless some
+       were already added before the relationship was changed, which stay visible to edit */
+    if(relBizIsSubsidiary(b)&&!(b.bos||[]).length){right.appendChild(block);return;}
     var bos=el('div','rb-bos');
     bos.appendChild(el('div','rb-bos-label','Beneficial Owners'));
     (b.bos||[]).forEach(function(o,oi){
@@ -4586,6 +4781,10 @@ function showGhostReasons(){
 var editIdx=-1, drMode='add', drRoles=[], drIdv=false, drNoSin=false, drResidency='', drUSPerson='', drOtherJur='', drNoTin=false, drTinApplied='', camT=null, qrT=null;
 /* wizard state: one category per modal page, verification as its own page */
 var drStep=0, drIntro=false, drFill='', drFillLocked=false, drIsYou='', drIdvChan='email', drInviteChan='email', drIdvNote='', drIdvPhone='', drExtIdvNow=false;
+var drFillAuto=false;/* true when drFill was settled for the user (authorized signer), not chosen */
+/* the applicant sent the verification link to themselves — they may finish it later (including
+   after submitting), so this releases the step without a completed scan */
+var drIdvSelfSent=false,drIdvSentAt=0;
 /* wizard steps are computed per-flow in drSteps(); drStepSecs() lists the sections each shows */
 function drIsMeOn(){return !!($('d-isMe')&&$('d-isMe').checked);}
 /* who must complete IDV: every beneficial owner (only 25%+ owners are ever added);
@@ -4619,20 +4818,27 @@ function drNeedsIdv(){
    the verification page only for people the IDV rules actually cover */
 /* director-only with no verification required: we just add them by name */
 function drJustAdd(){return drRoles.length>0&&drRoles.indexOf('Authorized signer')<0&&!drIsBO()&&!drNeedsIdv();}
+/* An authorized signer without ownership has nothing left for the applicant to fill in — page 1
+   already captured their name, occupation, email and phone, and there are no tax details to
+   collect — so the "who completes" choice is pointless for them: we always send the verification
+   request. A signer who is ALSO a beneficial owner still gets the choice, because someone has to
+   decide who answers the tax questions. */
+function drSkipChoose(){return drRoles.indexOf('Authorized signer')>=0&&!drIsBO();}
 /* Page 1 ("Personal information") is always first. What follows depends on role, whether the
-   applicant is this person, and — for a beneficial owner / authorized signer they aren't — the
-   "who completes" choice.
-   - director only            -> [info]
-   - it's me (owner/signer)   -> [info, verify ID, confirm details]
-   - someone else, send        -> [info, (choose), send verification]
-   - someone else, fill myself -> [info, (choose), their details, send verification] */
+   applicant is this person, and — for a beneficial owner they aren't — the "who completes" choice.
+   - director only               -> [info]
+   - it's me (owner/signer)      -> [info, verify ID, confirm details]
+   - authorized signer, not them -> [info, send verification]
+   - someone else, send          -> [info, (choose), send verification]
+   - someone else, fill myself   -> [info, (choose), their details (beneficial owners only —
+                                    tax details are all that page holds), send verification] */
 function drSteps(){
   var info={k:'info',t:'Personal information'};
   if(drJustAdd())return [info];
   if(drIsMeOn())return [info,{k:'idv',t:'Verify ID'},{k:'confirm',t:'Confirm details'}];
   var steps=[info];
-  if(!drFillLocked)steps.push({k:'choose',t:'Who completes'});
-  if(drFill==='self'){steps.push({k:'their',t:'Their details'});steps.push({k:'send',t:'Send verification'});}
+  if(!drFillLocked&&!drSkipChoose())steps.push({k:'choose',t:'Who completes'});
+  if(drFill==='self'){if(drIsBO())steps.push({k:'their',t:'Tax details'});steps.push({k:'send',t:'Send verification'});}
   else if(drFill==='send'){steps.push({k:'send',t:'Send verification'});}
   return steps;
 }
@@ -4644,8 +4850,8 @@ function drStepSecs(k){
   if(k==='info')return ['secRole','secDetails'];
   if(k==='choose')return ['secIntro'];
   if(k==='idv'||k==='send')return ['idvSec'];
-  if(k==='confirm'){var s=['secConfirm'];if(!drIdParsed())s.push('addrSec');if(drIsBO())s.push('taxSec');s.push('socialSec');return s;}
-  if(k==='their'){var s=[];if(drIsBO())s.push('taxSec');s.push('socialSec');return s;}
+  if(k==='confirm'){var s=['secConfirm'];if(!drIdParsed())s.push('addrSec');if(drIsBO())s.push('taxSec');return s;}
+  if(k==='their')return drIsBO()?['taxSec']:[];
   return [];
 }
 /* simulate the ID scan returning DOB + home address on the post-ID confirm step */
@@ -4654,9 +4860,11 @@ function prefillFromId(){
   function setv(id,v){var el=$(id);if(!el||el.value)return;el.value=v;var f=el.closest('.field');if(f){f.classList.add('filled');f.classList.remove('invalid');}}
   setv('d-dob',scan.dob);setv('d-country',scan.country);setv('d-street',scan.street);setv('d-city',scan.city);setv('d-province',scan.province);setv('d-postal',scan.postal);
 }
-var DR_SECTIONS=['secIntro','inviteHint','secRole','secDetails','secConfirm','addrSec','taxSec','socialSec','idvSec'];
+var DR_SECTIONS=['secIntro','inviteHint','secRole','secDetails','secConfirm','addrSec','taxSec','idvSec'];
 function drShowOnly(ids){DR_SECTIONS.forEach(function(id){var e=$(id);if(e)e.classList.toggle('hidden',ids.indexOf(id)<0);});}
 var drRenderedStep=null;/* last step key rendered — used to keep scroll position on in-place re-renders */
+var drStripSig='';/* the step titles last painted into the strip, so a changed set can animate */
+var drPrevStepIdx=0;/* which step we came from — picks the slide direction */
 function renderDrStep(){
   var back=$('drBack'),next=$('drNext'),saveB=$('drSave'),strip=$('drSteps');
   syncDrMode();
@@ -4679,13 +4887,26 @@ function renderDrStep(){
     $('dobWrap').classList.toggle('hidden',parsed);
   }
   if(cur.k==='idv'||cur.k==='send')renderIdv();
-  /* stepper: hide for a single-step flow (director only) */
-  strip.classList.toggle('hidden',steps.length<=1);
+  /* stepper: hide for a single-step flow (director only). The strip fades and collapses,
+     so its markup is left alone while it animates out — otherwise the labels would vanish
+     a frame before the strip does. */
+  var stripHide=steps.length<=1;
   /* editing a saved profile: every page is freely reachable */
   var free=editIdx>=0;
-  strip.innerHTML=steps.map(function(s,i){
-    return '<button type="button" class="dr-step'+(i===drStep?' cur':(i<drStep||free?' done':''))+'" data-drstep="'+i+'"><span class="n">'+(i<drStep?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':(i+1))+'</span>'+esc(s.t)+'</button>';
-  }).join('');
+  if(!stripHide){
+    var wasHidden=strip.classList.contains('hidden');
+    var sig=steps.map(function(s){return s.t;}).join('|');
+    strip.innerHTML=steps.map(function(s,i){
+      return '<button type="button" class="dr-step'+(i===drStep?' cur':(i<drStep||free?' done':''))+'" data-drstep="'+i+'"><span class="n">'+(i<drStep?'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>':(i+1))+'</span>'+esc(s.t)+'</button>';
+    }).join('');
+    /* the step list itself changed while the strip stayed open (a role added "Who completes"):
+       replay the item fade so the new set arrives rather than appearing */
+    if(!wasHidden&&sig!==drStripSig&&drStripSig){
+      strip.classList.remove('steps-in');void strip.offsetWidth;strip.classList.add('steps-in');
+    }
+    drStripSig=sig;
+  }
+  smoothToggle(strip,stripHide);
   /* once the applicant is on their own identity-verification step, they can't go back */
   var isMeIdv=cur.k==='idv';
   strip.classList.toggle('locked',isMeIdv);
@@ -4701,7 +4922,14 @@ function renderDrStep(){
   drSyncNext();
   /* only jump to the top when the step actually changes; keep scroll position when
      re-rendering the same step in place (toggling roles, "this is me", typing email) */
-  if(drRenderedStep!==cur.k)$('drawer').querySelector('.dr-body').scrollTop=0;
+  if(drRenderedStep!==cur.k){
+    var body=$('drawer').querySelector('.dr-body');
+    body.scrollTop=0;
+    /* a step change reads like a page change, so it gets the same directional slide;
+       drRenderedStep is null on a fresh open, which should just appear */
+    if(drRenderedStep!==null&&!motionOff())slideIn(body,drStep<drPrevStepIdx?'back':'fwd');
+  }
+  drPrevStepIdx=drStep;
   drRenderedStep=cur.k;
 }
 /* validate just the fields on the current page before moving on */
@@ -4710,15 +4938,15 @@ function drReqOk(k){
   function v(id){var e=$(id);return e?String(e.value||'').trim():'';}
   function taxOk(){
     if(!drIsBO())return true;
-    if(!drResidency)return false;/* Q1: US person / non-resident */
-    if(drResidency==='Yes'){
-      if(!drUSPerson)return false;/* Q1a: are they a US person */
-      if(!drNoSin&&!v('d-sin'))return false;/* SIN required unless they don't have one */
-      /* US person: a US TIN is required, or they must say whether they've applied */
-      if(drUSPerson==='Yes'&&!v('d-tin')&&!(drNoTin&&drTinApplied))return false;
-    }
-    if(!drOtherJur)return false;/* Q2: tax resident elsewhere */
-    if(drOtherJur==='Yes'&&(!v('d-taxCountry')||!v('d-taxIdOther')))return false;
+    if(drResidency!=='Yes')return false;/* Q1: must be a tax resident of Canada */
+    if(!drUSPerson)return false;/* Q2: US tax resident or citizen */
+    if(!drOtherJur)return false;/* Q3: tax resident of a third jurisdiction */
+    var usp=drUSPerson==='Yes',other=drOtherJur==='Yes';
+    /* either Yes needs the SIN, and it's only ever collected once */
+    if((usp||other)&&!drNoSin&&!v('d-sin'))return false;
+    /* US: a TIN is required, or they must say whether they've applied */
+    if(usp&&!v('d-tin')&&!(drNoTin&&drTinApplied))return false;
+    if(other&&(!v('d-taxCountry')||!v('d-taxIdOther')))return false;
     return true;
   }
   if(k==='info'){
@@ -4731,8 +4959,9 @@ function drReqOk(k){
     if(!v('d-email')||v('d-email').indexOf('@')<1)return false;
     if(!v('d-phone'))return false;
   }else if(k==='idv'){
-    /* the applicant can't move on until their identity check has actually succeeded */
-    return !!drIdv;
+    /* the applicant moves on once the check has succeeded OR they've sent themselves a link to
+       finish later — verification isn't required to submit, only to open the account */
+    return !!drIdv||!!drIdvSelfSent;
   }else if(k==='confirm'){
     if(!drIdParsed()){
       if(!v('d-dob'))return false;
@@ -4745,28 +4974,40 @@ function drReqOk(k){
   return true;/* choose / send: nothing to gate */
 }
 function drSyncNext(){
-  var next=$('drNext');
-  if(!next||next.classList.contains('hidden'))return;
   var steps=drSteps(),cur=steps[drStep];
-  next.disabled=!(cur&&drReqOk(cur.k));
+  var next=$('drNext');
+  if(next&&!next.classList.contains('hidden'))next.disabled=!(cur&&drReqOk(cur.k));
+  /* director-only is a single page, so Add director is that page's primary — gate it the
+     same way Next is gated everywhere else instead of letting a click surface the errors */
+  var save=$('drSave');
+  if(save&&!save.classList.contains('hidden'))save.disabled=drJustAdd()&&!drReqOk('info');
 }
 function validateDrStep(k){
   var ok=true,firstBad=null;
   $('drErr').classList.add('hidden');
-  function badF(id){var w=$(id).closest('.field');w.classList.add('invalid');ok=false;firstBad=firstBad||w;}
+  function badF(id){
+    var e=$(id);if(!e)return;
+    var w=e.closest('.field');
+    /* a field the current answers have hidden isn't being asked — flagging it would block the
+       step with "complete the highlighted fields" and nothing highlighted to complete */
+    if(!w||!shownEl(w))return;
+    w.classList.add('invalid');ok=false;firstBad=firstBad||w;
+  }
+  /* must stay in step with drReqOk()'s taxOk() — the same three questions, the same one SIN */
   function taxFields(){
     if(!drIsBO())return;
-    if(!drResidency){$('resQ1Wrap').classList.add('invalid');ok=false;firstBad=firstBad||$('resQ1Wrap');}
-    else if(drResidency==='Yes'){
-      if(!drUSPerson){$('resQ2Wrap').classList.add('invalid');ok=false;firstBad=firstBad||$('resQ2Wrap');}
-      if(!drNoSin&&!$('d-sin').value)badF('d-sin');
-      if(drUSPerson==='Yes'){/* US person: TIN required, or must state whether they applied */
-        if(!drNoTin){if(!$('d-tin').value)badF('d-tin');}
-        else if(!drTinApplied){$('tinAppliedWrap').classList.add('invalid');ok=false;firstBad=firstBad||$('tinAppliedWrap');}
-      }
+    function badW(id){var w=$(id);if(!w||!shownEl(w))return;w.classList.add('invalid');ok=false;firstBad=firstBad||w;}
+    /* Q1: not a Canadian tax resident (or unanswered) — nothing below it can help */
+    if(drResidency!=='Yes'){badW('resQ1Wrap');return;}
+    if(!drUSPerson)badW('resQ2Wrap');
+    if(!drOtherJur)badW('otherJurWrap');
+    var usp=drUSPerson==='Yes',other=drOtherJur==='Yes';
+    if((usp||other)&&!drNoSin&&!$('d-sin').value)badF('d-sin');/* one SIN for both follow-ups */
+    if(usp){/* US: TIN required, or must state whether they applied */
+      if(!drNoTin){if(!$('d-tin').value)badF('d-tin');}
+      else if(!drTinApplied)badW('tinAppliedWrap');
     }
-    if(!drOtherJur){$('otherJurWrap').classList.add('invalid');ok=false;firstBad=firstBad||$('otherJurWrap');}
-    else if(drOtherJur==='Yes'){
+    if(other){
       if(!$('d-taxCountry').value)badF('d-taxCountry');
       if(!$('d-taxIdOther').value)badF('d-taxIdOther');
     }
@@ -4810,7 +5051,7 @@ function drJumpToBad(elm){
     if(drStepSecs(steps[i].k).indexOf(sec.id)>=0){drStep=i;renderDrStep();return;}
   }
 }
-var DK=['firstName','lastName','dob','email','phone','occupation','linkedin','sin','tin','taxCountry','taxIdOther','street','unit','city','province','postal','country'];
+var DK=['firstName','lastName','dob','email','phone','occupation','sin','tin','taxCountry','taxIdOther','street','unit','city','province','postal','country'];
 /* optional drawer fields: unit always; tin (US TIN/SSN) always; the other-jurisdiction
    pair only becomes required when the tax residency answer is Yes */
 /* ASSUMPTION pending team confirmation: tax details are required for beneficial
@@ -4822,24 +5063,29 @@ function drIsBO(){return drRoles.indexOf('Beneficial owner')>=0;}
 function dkOptional(k){
   if(k==='firstName'||k==='lastName'||k==='occupation')return false;/* occupation is asked on the first page for everyone */
   if(drJustAdd())return true;
-  if(k==='linkedin'||k==='unit'||k==='tin')return true;
+  if(k==='unit'||k==='tin')return true;
   if(k==='email'||k==='phone')return false;
   if(k==='dob'||k==='street'||k==='city'||k==='province'||k==='postal'||k==='country')return !drNeedsIdv();
-  if(k==='sin')return !drIsBO()||drResidency!=='Yes'||drNoSin;
+  /* the SIN is required once either follow-up is Yes (US, or another jurisdiction) */
+  if(k==='sin')return !drIsBO()||drResidency!=='Yes'||drNoSin||!(drUSPerson==='Yes'||drOtherJur==='Yes');
   if(k==='taxCountry'||k==='taxIdOther')return !drIsBO()||drOtherJur!=='Yes';
   return true;
 }
-/* residency section: reveal the US-person follow-up when Q1 is Yes; hide the SIN field when they don't have one */
+/* tax section: Q1 (Canadian tax residency) gates the rest — a No stops the flow. Q2 (US) and
+   Q3 (another jurisdiction) each ask for the SIN, so it's shown once for either. */
 function syncResidency(){
-  var isYes=drResidency==='Yes';
-  var q2=$('resQ2Wrap');if(q2)q2.classList.toggle('hidden',!isYes);/* US-person follow-up only when Q1=Yes */
-  var tw=$('taxIdWrap');if(tw)tw.classList.toggle('hidden',!isYes);/* SIN block only when Q1=Yes */
-  var sinF=$('sinWrap');if(sinF)sinF.classList.toggle('hidden',drNoSin);
-  var usp=isYes&&drUSPerson==='Yes';/* US persons must provide a US TIN or explain */
-  var tinF=$('tinWrap');if(tinF)tinF.classList.toggle('hidden',!(usp&&!drNoTin));
-  var ntw=$('noTinWrap');if(ntw)ntw.classList.toggle('hidden',!usp);
-  var taw=$('tinAppliedWrap');if(taw)taw.classList.toggle('hidden',!(usp&&drNoTin));
-  var oj=$('otherTaxWrap');if(oj)oj.classList.toggle('hidden',drOtherJur!=='Yes');
+  var caYes=drResidency==='Yes';
+  smoothToggle($('resStop'),drResidency!=='No');
+  smoothToggle($('resQ2Wrap'),!caYes);
+  smoothToggle($('otherJurWrap'),!caYes);
+  var usp=caYes&&drUSPerson==='Yes';/* US persons must provide a US TIN or explain */
+  var other=caYes&&drOtherJur==='Yes';
+  smoothToggle($('taxIdWrap'),!(usp||other));/* the SIN block serves both follow-ups */
+  smoothToggle($('sinWrap'),drNoSin);
+  smoothToggle($('tinWrap'),!(usp&&!drNoTin));
+  smoothToggle($('noTinWrap'),!usp);
+  smoothToggle($('tinAppliedWrap'),!(usp&&drNoTin));
+  smoothToggle($('otherTaxWrap'),!other);
 }
 function qrSvg(){
   /* deterministic fake QR */
@@ -4864,6 +5110,77 @@ function checkNameSelf(){
 function paintIsYou(){
   document.querySelectorAll('#isYouSeg .chip').forEach(function(c){c.classList.toggle('on',c.dataset.isyou===drIsYou);});
   $('isYouNote').classList.toggle('hidden',drIsYou!=='Yes');
+}
+/* ---------- shareable identity-verification link ---------- */
+var COPY_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+/* ---------- waiting room: the applicant runs their own ID check in an embedded session ---------- */
+var idvNowIdx=-1,idvNowT=null;
+function openIdvNow(i){
+  idvNowIdx=i;
+  var p=S.f.individuals[i];
+  var url=$('idvNowUrl');if(url)url.textContent=idvLinkFor(p).replace(/^https?:\/\//,'');
+  renderIdvNow('start');
+  $('idvNowOverlay').classList.remove('hidden');
+  document.body.style.overflow='hidden';updateChatVisibility();
+}
+function closeIdvNow(){
+  clearTimeout(idvNowT);idvNowT=null;idvNowIdx=-1;
+  $('idvNowOverlay').classList.add('hidden');
+  document.body.style.overflow='';updateChatVisibility();
+}
+/* three states inside the frame: ready → scanning → verified */
+function renderIdvNow(step){
+  var box=$('idvNowBody');if(!box)return;
+  if(step==='start'){
+    box.innerHTML='<span class="idv-embed-ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--gray-400)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><circle cx="9" cy="12" r="2.6"/><path d="M14 10h5M14 14h3"/></svg></span>'+
+      '<p class="fhelp" style="max-width:280px">Have your government photo ID ready. You&rsquo;ll scan it, then take a quick selfie.</p>'+
+      '<button type="button" class="btn btn-primary btn-sm" id="idvNowStart" style="width:auto">Start ID check</button>';
+    $('idvNowStart').onclick=function(){renderIdvNow('scan');};
+  }else if(step==='scan'){
+    box.innerHTML='<div class="cam live"><div class="cam-view" style="display:block"><span class="sil"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="scanline"></span></div>'+
+      '<p class="cam-status">Hold still. Scanning your ID and face&hellip;</p></div>';
+    clearTimeout(idvNowT);
+    idvNowT=setTimeout(function(){renderIdvNow('done');},2800);
+  }else{
+    var p=S.f.individuals[idvNowIdx];
+    if(p){p.idv=true;p.idvVerifiedAt=Date.now();persist();}
+    box.innerHTML='<div class="idv-ok" style="margin:0">'+TICK_SVG+'Identity verified</div>'+
+      '<p class="fhelp">You&rsquo;re all set — nothing else to do here.</p>';
+    clearTimeout(idvNowT);
+    /* let them see the result, then fold the completed action away */
+    idvNowT=setTimeout(function(){closeIdvNow();renderSetup();},1500);
+  }
+}
+var TICK_SVG='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+var SPIN_SVG='<span class="spinner" style="width:14px;height:14px;border-width:2px"></span>';
+/* one stable link per person, so the same contact always gets the same URL in the demo */
+function idvLinkFor(p){
+  var seed=(indName(p)||'loop')+'|'+((p&&p.email)||'');
+  var h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))%1679615;
+  var tok=('00000'+h.toString(36)).slice(-5);
+  return 'https://verify.bankonloop.com/id/'+tok.slice(0,4)+'-'+tok.slice(4)+((h%97)+3).toString(36);
+}
+/* copy synchronously — the clipboard API needs the click's user gesture, so this can't wait
+   behind the loading delay */
+function copySelectHack(text){
+  try{
+    var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.top='-1000px';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    return true;
+  }catch(e){return false;}
+}
+function copyToClipboard(text){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      var pr=navigator.clipboard.writeText(text);
+      /* writeText rejects when the document isn't focused or permission is refused — handle it,
+         or it surfaces as an unhandled rejection and nothing lands on the clipboard */
+      if(pr&&pr.then)pr.then(null,function(){copySelectHack(text);});
+      return true;
+    }
+  }catch(e){}
+  return copySelectHack(text);
 }
 function answerIsYou(v){
   drIsYou=v;
@@ -4892,7 +5209,7 @@ function renderIdv(){
    text/email link to finish later — there is no in-browser live check */
 var qrShownAt=0;
 function idvAltBtns(list){
-  return '<div class="or-divider" style="margin:22px 0 16px">OR</div><div class="idv-alt">'+list.map(function(c){
+  return '<div class="or-divider idv-or">OR</div><div class="idv-alt">'+list.map(function(c){
     return '<button type="button" class="btn btn-secondary btn-sm" data-dridvself="'+c[0]+'">'+c[1]+'</button>';
   }).join('')+'</div>';
 }
@@ -4910,7 +5227,8 @@ function renderIdvSelf(){
     box.innerHTML='<div class="idv-head">Scan QR code to verify</div>'+
       '<div class="idv-center"><span class="qr">'+qrSvg(S.email||'loopidv')+'</span>'+
       '<button type="button" class="btn btn-secondary btn-sm" id="qrRefresh" style="width:auto">Refresh to update status <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>'+
-      '<p class="cam-status" id="qrNote" style="margin:0;max-width:280px">Point your phone camera at the code to do the ID scan and facial capture there.</p></div>'+
+      /* empty until Refresh has something to report — the QR code speaks for itself */
+      '<p class="cam-status" id="qrNote" style="margin:0;max-width:280px"></p></div>'+
       idvAltBtns([['email','Email me a link'],['sms','Text me a link']]);
     $('qrRefresh').onclick=function(){
       /* prototype: the phone "finishes" ~5s after the code is shown */
@@ -4937,7 +5255,13 @@ function renderIdvSelf(){
   });
   var send=$('idvSend');
   if(send)send.onclick=function(){
-    this.outerHTML='<p class="idv-ok" style="margin-top:10px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#087443" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Link sent, please check your inbox</p>';
+    var byText=drIdvChan==='sms';
+    /* sending yourself the link releases the step: the check can be finished any time, including
+       from the waiting room after the application is submitted */
+    drIdvSelfSent=true;drIdvSentAt=Date.now();
+    this.outerHTML='<p class="idv-ok" style="margin-top:10px">'+TICK_SVG+'Link sent'+(byText?' by text':' to your inbox')+
+      ' — you can continue now and verify any time, including after you submit.</p>';
+    drSyncNext();
   };
 }
 /* verification page for someone else: pick a channel (email link with a personal
@@ -4992,13 +5316,23 @@ function renderIdvInvite(){
    Field visibility now follows the step sections (drStepSecs); no per-field hiding here. */
 function syncDrMode(){
   var editing=editIdx>=0,justAdd=drJustAdd();
+  /* an authorized signer skips the "who completes" choice, so settle it here: we filled their
+     details on page 1 and they only need to verify. Never overrides a locked path (an invitee
+     preview, or a person whose path is already settled). drFillAuto remembers that we decided
+     rather than the user, so adding a beneficial-owner role hands the choice back to them
+     instead of leaving a pre-picked answer behind. */
+  if(!drFillLocked){
+    if(drSkipChoose()){if(drFill!=='self'){drFill='self';drFillAuto=true;}}
+    else if(drFillAuto){drFill='';drFillAuto=false;}
+  }
   $('inviteHint').classList.add('hidden');/* replaced by the send-verification step copy */
-  /* director-only: first and last name are all we collect — hide the switch, email, and phone */
-  $('isMeRow').classList.toggle('hidden',justAdd||drFill==='send');
-  var em=$('d-email').closest('.field');if(em)em.classList.toggle('hidden',justAdd);
-  var ph=$('phoneRow');if(ph)ph.classList.toggle('hidden',justAdd);
-  var dn=$('dirOnlyNote');if(dn)dn.classList.toggle('hidden',!justAdd);
-  var op=$('ownPctWrap');if(op)op.classList.toggle('hidden',!drIsBO());
+  /* director-only: first and last name are all we collect — hide the switch, email, and phone.
+     these collapse rather than vanish, so the fields below slide up into the space */
+  smoothToggle($('isMeRow'),justAdd||drFill==='send');
+  var em=$('d-email').closest('.field');if(em)smoothToggle(em,justAdd);
+  smoothToggle($('phoneRow'),justAdd);
+  smoothToggle($('dirOnlyNote'),!justAdd);
+  smoothToggle($('ownPctWrap'),!drIsBO());
   $('drTitle').textContent=editing?'Edit related person':'Add related person';
   $('drSub').textContent='Directors, authorized signers, and beneficial owners (including yourself, if applicable).';
   $('drSave').textContent=drSaveLabel();
@@ -5039,7 +5373,7 @@ function syncIsMe(){
   /* the switch: hidden once "send it to them" is chosen (it's not you), disabled when another contact is already you */
   var row=$('isMeRow'),tgl=$('isMeTgl'),hint=$('isMeTaken');
   if(row){
-    row.classList.toggle('hidden',drFill==='send'||drJustAdd());
+    smoothToggle(row,drFill==='send'||drJustAdd());
     row.classList.toggle('disabled',taken);
     tgl.disabled=taken;
     tgl.classList.toggle('on',on);
@@ -5145,12 +5479,17 @@ function openDrawer(idx,mode){
   var pathSettled=!!p&&(p.isMe||p.invitedFill||p.extIdv||p.idvInvited||!!p.occupation);
   drFillLocked=(mode==='invite')||(idx>=0&&pathSettled);
   drFill=p?(p.invitedFill?'send':(!p.isMe&&needsIdv(p)?(pathSettled?'self':''):'')):(mode==='invite'?'send':'');
+  drFillAuto=false;/* a fresh open hasn't auto-settled anything yet */
   detectEmailMatch();
   drIdvChan=(p&&p.idvChannel)||'email';
+  /* reopening the applicant's own entry after they deferred: the step stays released */
+  drIdvSelfSent=!!(p&&p.isMe&&!p.idv&&p.idvInvited);
+  drIdvSentAt=(p&&p.idvSentAt)||0;
   drInviteChan=(p&&['email','sms','link'].indexOf(p.idvChannel)>=0)?p.idvChannel:'email';
   drIdvNote=p?(p.idvNote||''):'';
   drIdvPhone=p?(p.idvPhone||''):'';
   drExtIdvNow=false;
+  drStripSig='';drRenderedStep=null;/* a fresh open paints as-is; only later changes animate */
   renderDrStep();
   $('drawer').classList.remove('hidden');$('drawerOverlay').classList.remove('hidden');
   $('drawer').querySelector('.dr-body').scrollTop=0;
@@ -5160,7 +5499,7 @@ function openDrawer(idx,mode){
 function closeDrawer(){$('drawer').classList.add('hidden');$('drawerOverlay').classList.add('hidden');document.body.style.overflow='';updateChatVisibility();}
 function syncOwnPct(){
   /* tax-page visibility follows the step list (drSteps filters it by BO) */
-  $('ownPctWrap').classList.toggle('hidden',!drIsBO());
+  smoothToggle($('ownPctWrap'),!drIsBO());
 }
 function drError(msg,target){
   var b=$('drErr');
@@ -5174,7 +5513,13 @@ function saveDrawer(){
   function v(id){var e=$(id);return e?String(e.value||'').trim():'';}
   var isMe=drIsMeOn(), justAdd=drJustAdd(), send=(!isMe&&drFill==='send');
   var ok=true,firstBad=null;
-  function badF(id){var w=$(id).closest('.field');if(w)w.classList.add('invalid');ok=false;firstBad=firstBad||w;}
+  /* skips anything the current answers have hidden — an invisible "highlighted field" would
+     block the save with nothing for the user to fix */
+  function badF(id){
+    var e=$(id);if(!e)return;
+    var w=e.closest('.field');if(!w||!shownEl(w))return;
+    w.classList.add('invalid');ok=false;firstBad=firstBad||w;
+  }
   function reqF(id){var bad=!v(id);if(bad)badF(id);return !bad;}
   /* role, name, and occupation always; a director-only add needs nothing beyond those */
   if(!drRoles.length){$('rolesWrap').classList.add('invalid');ok=false;firstBad=firstBad||$('rolesWrap');}
@@ -5187,17 +5532,18 @@ function saveDrawer(){
   /* tax details (beneficial owners) — collected on the confirm step (self) or their-details step */
   function taxFields(){
     if(!drIsBO())return;
-    if(!drResidency){$('resQ1Wrap').classList.add('invalid');ok=false;firstBad=firstBad||$('resQ1Wrap');}
-    else if(drResidency==='Yes'){
-      if(!drUSPerson){$('resQ2Wrap').classList.add('invalid');ok=false;firstBad=firstBad||$('resQ2Wrap');}
-      if(!drNoSin)reqF('d-sin');
-      if(drUSPerson==='Yes'){/* US person: TIN required, or must state whether they applied */
-        if(!drNoTin){reqF('d-tin');}
-        else if(!drTinApplied){$('tinAppliedWrap').classList.add('invalid');ok=false;firstBad=firstBad||$('tinAppliedWrap');}
-      }
+    function badW(id){var w=$(id);if(w)w.classList.add('invalid');ok=false;firstBad=firstBad||w;}
+    /* Q1: not a Canadian tax resident (or unanswered) — nothing below it can help */
+    if(drResidency!=='Yes'){badW('resQ1Wrap');return;}
+    if(!drUSPerson)badW('resQ2Wrap');
+    if(!drOtherJur)badW('otherJurWrap');
+    var usp=drUSPerson==='Yes',other=drOtherJur==='Yes';
+    if((usp||other)&&!drNoSin)reqF('d-sin');/* one SIN for both follow-ups */
+    if(usp){/* US: TIN required, or must state whether they applied */
+      if(!drNoTin)reqF('d-tin');
+      else if(!drTinApplied)badW('tinAppliedWrap');
     }
-    if(!drOtherJur){$('otherJurWrap').classList.add('invalid');ok=false;firstBad=firstBad||$('otherJurWrap');}
-    else if(drOtherJur==='Yes'){reqF('d-taxCountry');reqF('d-taxIdOther');}
+    if(other){reqF('d-taxCountry');reqF('d-taxIdOther');}
   }
   if(isMe){
     /* confirm details: tax always; DOB + home address only when the ID scan
@@ -5222,33 +5568,39 @@ function saveDrawer(){
   function copyTax(){
     if(!drIsBO())return;
     var yes=drResidency==='Yes';
+    var usp=yes&&drUSPerson==='Yes',other=yes&&drOtherJur==='Yes';
     p.residency=drResidency;p.usPerson=(yes?drUSPerson:'');
-    p.sin=(yes&&!drNoSin)?v('d-sin'):'';p.noSin=(yes?drNoSin:false);
-    var usp=yes&&drUSPerson==='Yes';
+    /* the SIN belongs to either follow-up, so it's kept whenever one of them is Yes */
+    p.sin=((usp||other)&&!drNoSin)?v('d-sin'):'';p.noSin=((usp||other)?drNoSin:false);
     p.tin=(usp&&!drNoTin)?v('d-tin'):'';
     p.noTin=(usp?drNoTin:false);
     p.tinApplied=(usp&&drNoTin)?drTinApplied:'';
-    p.otherJur=drOtherJur;
-    p.taxCountry=(drOtherJur==='Yes')?v('d-taxCountry'):'';
-    p.taxIdOther=(drOtherJur==='Yes')?v('d-taxIdOther'):'';
+    p.otherJur=(yes?drOtherJur:'');
+    p.taxCountry=other?v('d-taxCountry'):'';
+    p.taxIdOther=other?v('d-taxIdOther'):'';
   }
   if(justAdd){
     /* director: name + occupation only, no verification */
     p.idv=false;p.extIdv=old?!!old.extIdv:false;p.idvInvited=false;
   }else if(isMe){
     /* the applicant: full profile + their own identity verification */
-    ['dob','occupation','linkedin','street','unit','city','province','postal','country'].forEach(function(k){p[k]=v('d-'+k);});
+    ['dob','occupation','street','unit','city','province','postal','country'].forEach(function(k){p[k]=v('d-'+k);});
     copyTax();
-    p.idv=drIdv;p.extIdv=false;p.idvInvited=false;p.idvChannel=drIdvChan;p.idvNote='';p.idvPhone=drIdvPhone;
+    p.idv=drIdv;p.extIdv=false;p.idvChannel=drIdvChan;p.idvNote='';p.idvPhone=drIdvPhone;
+    /* verification deferred: they sent themselves a link and will finish it later */
+    p.idvInvited=(!drIdv&&drIdvSelfSent);
+    if(p.idvInvited)p.idvSentAt=drIdvSentAt||Date.now();
   }else if(send){
     /* send it to them: they complete their own details and verify */
     p.invitedFill=true;p.idv=false;p.extIdv=false;p.idvInvited=false;p.idvNote=drIdvNote;p.idvChannel=drInviteChan;p.idvPhone=drIdvPhone;
+    p.idvSentAt=Date.now();/* the invite goes out on save — stamp it for the waiting-room status */
   }else{
     /* fill it out for them: we entered occupation + tax; only the ID check is left for them */
-    p.occupation=v('d-occupation');p.linkedin=v('d-linkedin');
+    p.occupation=v('d-occupation');
     copyTax();
     p.idv=false;p.extIdv=old?!!old.extIdv:false;
     p.idvInvited=!p.extIdv;p.idvChannel=drInviteChan;p.idvPhone=drIdvPhone;p.idvNote=drIdvNote;
+    if(p.idvInvited)p.idvSentAt=Date.now();/* the verification request goes out on save */
   }
   if(editIdx>=0)S.f.individuals[editIdx]=p;else S.f.individuals.push(p);
   personsChanged();save();closeDrawer();renderIndividuals();
@@ -5579,9 +5931,9 @@ function renderReview(){
       pCard.appendChild(el('div','rev-row','<div class="rl">Related business</div>'+reqLink('contacts','relBizNone')));
     }
     rbList.forEach(function(b,i){
-      var complete=b.name&&b.jurisdiction&&b.entityType&&b.relType&&b.pct&&b.pctType;
-      var rv=complete?esc(b.name)+' &middot; '+esc(b.pct)+'%'+(b.pctType==='Control'?', ':' ')+esc((b.pctType||'').toLowerCase())+' &middot; '+esc(b.relType)+' &middot; '+esc(b.entityType)+', '+esc(b.jurisdiction):null;
-      pCard.appendChild(el('div','rev-row','<div class="rl">Related business '+(i+1)+'</div>'+(rv?'<div class="rv">'+rv+'</div>':reqLink('contacts','rb:'+i+':'+(!b.name?'name':!b.jurisdiction?'jurisdiction':!b.entityType?'entityType':!b.relType?'relType':!b.pct?'pct':'pctType')))));
+      var complete=b.name&&b.jurisdiction&&b.entityType&&b.relType&&b.pct;
+      var rv=complete?esc(b.name)+' &middot; '+esc(b.pct)+'% ownership &middot; '+esc(b.relType)+' &middot; '+esc(b.entityType)+', '+esc(b.jurisdiction):null;
+      pCard.appendChild(el('div','rev-row','<div class="rl">Related business '+(i+1)+'</div>'+(rv?'<div class="rv">'+rv+'</div>':reqLink('contacts','rb:'+i+':'+(!b.name?'name':!b.jurisdiction?'jurisdiction':!b.entityType?'entityType':!b.relType?'relType':'pct')))));
       var bos=b.bos||[];
       if(relBizNeedsBOs(b)&&!bos.length){
         pCard.appendChild(el('div','rev-row','<div class="rl" style="padding-left:14px">Beneficial owners of '+esc(b.name||'this business')+'</div>'+reqLink('contacts','rb:'+i+':bos')));
@@ -5995,12 +6347,29 @@ function renderSetup(){
     idvPend.forEach(function(x){
       var p=x.p;
       var body=p.isMe
-        ?'<button type="button" class="btn btn-secondary btn-sm" data-actidvme="'+x.pi+'" style="width:auto;margin-top:10px">Complete your live verification</button>'
+        /* the applicant finishes their own check either right here, or on their phone via a
+           texted link — nothing else, since they're already signed in on this device */
+        ?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
+          '<button type="button" class="btn btn-primary btn-sm" data-actidvnow="'+x.pi+'" style="width:auto">Verify now</button>'+
+          '<button type="button" class="btn btn-secondary btn-sm" data-actresend="'+x.pi+':sms" style="width:auto">Text me the link</button>'+
+          '</div>'
         :'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+
           '<button type="button" class="btn btn-secondary btn-sm" data-actresend="'+x.pi+':email" style="width:auto">'+(p.idvInvited?'Resend':'Send')+' by email</button>'+
-          '<button type="button" class="btn btn-secondary btn-sm" data-actresend="'+x.pi+':sms" style="width:auto">'+(p.idvInvited?'Resend':'Send')+' by text</button></div>';
+          '<button type="button" class="btn btn-secondary btn-sm" data-actresend="'+x.pi+':sms" style="width:auto">'+(p.idvInvited?'Resend':'Send')+' by text</button>'+
+          /* copy the link to share it however they like — a chat message, for instance */
+          '<button type="button" class="btn btn-secondary btn-sm" data-actresend="'+x.pi+':link" style="width:auto">'+COPY_SVG+' Copy link</button></div>';
       var idvRole=p.isMe?'Account holder':((p.roles&&p.roles.length)?p.roles.join(' · '):'Key contact');
-      var idvStatus=p.isMe?'Your identity verification is still pending.':(p.idvInvited?'Verification link sent'+(p.idvChannel==='sms'?' by text':p.idvChannel==='email'?' by email':'')+', awaiting completion.':'No verification request sent yet.');
+      /* once a request has gone out, say when — resending updates the timestamp in place */
+      var idvWhen=p.idvSentAt?fmtDateTime(p.idvSentAt):'';
+      var idvStatus;
+      if(p.isMe&&!p.idvInvited)idvStatus='Your identity verification is still pending.';
+      else if(!p.idvInvited)idvStatus='No verification request sent yet.';
+      else if(p.idvChannel==='link')idvStatus=idvWhen?'Verification link last copied on '+idvWhen+', awaiting completion.':'Verification link copied to share, awaiting completion.';
+      else{
+        var byCh=p.idvChannel==='sms'?' by text':p.idvChannel==='email'?' by email':'';
+        idvStatus=idvWhen?'Verification link last sent'+byCh+' on '+idvWhen+', awaiting completion.'
+          :'Verification link sent'+byCh+', awaiting completion.';
+      }
       actCard.appendChild(el('div','rev-row act-row',
         '<div class="act-top"><div class="rv">Identity verification'+(p.isMe?' (you)':'')+'<span class="req-star">*</span></div><span class="pill amber">Action needed</span></div>'+
         '<div class="idv-person"><div class="idv-name">'+esc(indName(p))+'</div><div class="idv-role">'+esc(idvRole)+'</div></div>'+
@@ -6224,21 +6593,30 @@ function renderSetup(){
       hydrateFields();persist();renderSetup();
     };
   });
+  /* resend / copy the verification link: the pressed button shows a spinner, then confirms in
+     place, then the card settles back to its normal state with the updated status line */
   list.querySelectorAll('[data-actresend]').forEach(function(b){
     b.onclick=function(){
-      var parts=b.dataset.actresend.split(':'),p=S.f.individuals[+parts[0]];
+      if(b.disabled)return;
+      var parts=b.dataset.actresend.split(':'),pi=+parts[0],ch=parts[1],p=S.f.individuals[pi];
       if(!p)return;
-      p.idvInvited=true;p.idvChannel=parts[1];
-      persist();renderSetup();
+      var resent=!!p.idvInvited;
+      /* the clipboard write has to happen inside the click gesture, before any delay */
+      if(ch==='link')copyToClipboard(idvLinkFor(p));
+      var row=b.closest('.act-row');
+      (row?row.querySelectorAll('[data-actresend]'):[b]).forEach(function(x){x.disabled=true;});
+      b.innerHTML=SPIN_SVG+' '+(ch==='link'?'Copying…':'Sending…');
+      setTimeout(function(){
+        p.idvInvited=true;p.idvChannel=ch;p.idvSentAt=Date.now();persist();
+        b.classList.add('btn-done');
+        b.innerHTML=TICK_SVG+' '+(ch==='link'?'Link copied!':(resent?'Resent':'Sent')+(ch==='sms'?' by text!':' by email!'));
+        setTimeout(renderSetup,2400);
+      },800);
     };
   });
-  list.querySelectorAll('[data-actidvme]').forEach(function(b){
-    b.onclick=function(){
-      var p=S.f.individuals[+b.dataset.actidvme];
-      if(!p)return;
-      b.disabled=true;b.innerHTML='<span class="spinner" style="width:14px;height:14px;border-width:2px"></span> Scanning…';
-      setTimeout(function(){p.idv=true;persist();renderSetup();},1600);
-    };
+  /* the applicant's own check runs in the embedded session */
+  list.querySelectorAll('[data-actidvnow]').forEach(function(b){
+    b.onclick=function(){openIdvNow(+b.dataset.actidvnow);};
   });
   var amt=$('etAmount');if(amt)amt.addEventListener('input',function(){S.setup.etAmount=amt.value.replace(/[^0-9.]/g,'');persist();});
   list.querySelectorAll('[data-depm]').forEach(function(b){
@@ -8613,12 +8991,16 @@ var FR_APP={
   'Request transfer':'Demander le transfert',
   'New owner’s email':'Courriel du nouveau propriétaire',
   'Cancel':'Annuler',
+  /* delete confirmation */
+  'Are you sure?':'Êtes-vous certain?',
+  'Deleted contacts cannot be restored':'Les contacts supprimés ne peuvent pas être restaurés',
+  'Delete':'Supprimer',
   /* related businesses + beneficial owners */
   'Add a related business':'Ajouter une entreprise liée',
   'Add related business':'Ajouter une entreprise liée',
   'Edit related business':'Modifier l’entreprise liée',
   'Save changes':'Enregistrer les modifications',
-  'A business entity that owns or controls part of your company':'Une entité commerciale qui détient ou contrôle une partie de votre entreprise',
+  'A business entity related to your company':'Une entité commerciale liée à votre entreprise',
   'Legal name of the company':'Dénomination sociale de l’entreprise',
   'Jurisdiction':'Territoire',
   'Type of entity':'Type d’entité',
@@ -8816,12 +9198,31 @@ var FR_APP={
   'Verification link sent by text, awaiting completion.':'Lien de vérification envoyé par texto, en attente de l’achèvement.',
   'Verification link sent by email, awaiting completion.':'Lien de vérification envoyé par courriel, en attente de l’achèvement.',
   'Verification link sent, awaiting completion.':'Lien de vérification envoyé, en attente de l’achèvement.',
+  'Verification link copied to share, awaiting completion.':'Lien de vérification copié à partager, en attente de l’achèvement.',
   'Send by email':'Envoyer par courriel',
   'Resend by email':'Renvoyer par courriel',
   'Send by text':'Envoyer par texto',
   'Resend by text':'Renvoyer par texto',
+  'Copy link':'Copier le lien',
+  'Sending…':'Envoi en cours…',
+  'Copying…':'Copie en cours…',
+  'Sent by email!':'Envoyé par courriel!',
+  'Resent by email!':'Renvoyé par courriel!',
+  'Sent by text!':'Envoyé par texto!',
+  'Resent by text!':'Renvoyé par texto!',
+  'Link copied!':'Lien copié!',
   'Simulate completed':'Simuler l’achèvement',
   'Complete your live verification':'Effectuez votre vérification en direct',
+  'Verify your identity':'Vérifiez votre identité',
+  'A live ID and facial check, in this window.':'Une vérification d’identité et faciale en direct, dans cette fenêtre.',
+  'Have your government photo ID ready. You’ll scan it, then take a quick selfie.':'Ayez votre pièce d’identité gouvernementale avec photo à portée de main. Vous la balayerez, puis prendrez un égoportrait.',
+  'Start ID check':'Commencer la vérification',
+  'Identity verified':'Identité vérifiée',
+  'You’re all set — nothing else to do here.':'Tout est en ordre — rien d’autre à faire ici.',
+  'Text me the link':'M’envoyer le lien par texto',
+  'Verify now':'Vérifier maintenant',
+  'Checking…':'Vérification en cours…',
+  'No update yet — finish the scan on your phone, then refresh.':'Aucune mise à jour — terminez le balayage sur votre téléphone, puis actualisez.',
   /* wait room: expedite */
   'Expedite your onboarding':'Accélérez votre intégration',
   'Set these up now so everything is ready the moment you are approved.':'Configurez ceci dès maintenant pour que tout soit prêt au moment de votre approbation.',
@@ -9062,6 +9463,10 @@ var FR_RX=[
   [/^(\d+) pending$/,'$1 en attente'],
   [/^(\d+) teammates? queued$/,function(_,n){return n+(n==='1'?' coéquipier en file':' coéquipiers en file');}],
   [/^Submitted on ([A-Za-z]+) (\d+)$/,function(_,mo,d){return 'Soumise le '+d+' '+(FR_MONTHS[mo]||mo);}],
+  [/^Verification link last sent by (email|text) on ([A-Za-z]+) (\d+) at (.+), awaiting completion\.$/,
+   function(_,ch,mo,d,tm){return 'Dernier lien de vérification envoyé par '+(ch==='text'?'texto':'courriel')+' le '+d+' '+(FR_MONTHS[mo]||mo)+' à '+tm+', en attente de l’achèvement.';}],
+  [/^Verification link last copied on ([A-Za-z]+) (\d+) at (.+), awaiting completion\.$/,
+   function(_,mo,d,tm){return 'Dernier lien de vérification copié le '+d+' '+(FR_MONTHS[mo]||mo)+' à '+tm+', en attente de l’achèvement.';}],
   [/^Collecting information on (.+)…$/,'Collecte des renseignements sur $1…'],
   [/^Incorporated (\d{4}) · (.+)$/,'Constituée en $1 · $2'],
   [/^Identity verification — (.+)$/,'Vérification d’identité — $1'],
@@ -9089,6 +9494,10 @@ var FR_RX_REV=[
   [/^(\d+) en attente$/,'$1 pending'],
   [/^(\d+) coéquipiers? en file$/,function(_,n){return n+(n==='1'?' teammate queued':' teammates queued');}],
   [/^Soumise le (\d+) ([A-Za-zéû]+)$/,function(_,d,mo){return 'Submitted on '+(FR_MONTHS_REV[mo]||mo)+' '+d;}],
+  [/^Dernier lien de vérification envoyé par (texto|courriel) le (\d+) ([A-Za-zéû]+) à (.+), en attente de l’achèvement\.$/,
+   function(_,ch,d,mo,tm){return 'Verification link last sent by '+(ch==='texto'?'text':'email')+' on '+(FR_MONTHS_REV[mo]||mo)+' '+d+' at '+tm+', awaiting completion.';}],
+  [/^Dernier lien de vérification copié le (\d+) ([A-Za-zéû]+) à (.+), en attente de l’achèvement\.$/,
+   function(_,d,mo,tm){return 'Verification link last copied on '+(FR_MONTHS_REV[mo]||mo)+' '+d+' at '+tm+', awaiting completion.';}],
   [/^Collecte des renseignements sur (.+)…$/,'Collecting information on $1…'],
   [/^Constituée en (\d{4}) · (.+)$/,'Incorporated $1 · $2'],
   [/^Vérification d’identité — (.+)$/,'Identity verification — $1'],
@@ -9424,7 +9833,7 @@ function renderHarness(){
    verified) and land on Review and submit, ready to go */
 function protoFillPerson(o){
   return Object.assign({
-    firstName:'',lastName:'',dob:'',email:'',phone:'',occupation:'',linkedin:'',
+    firstName:'',lastName:'',dob:'',email:'',phone:'',occupation:'',
     sin:'',noSin:false,tin:'',street:'',unit:'',city:'',province:'',postal:'',country:'Canada',
     roles:[],ownPct:'',isMe:false,idv:false,extIdv:false,idvInvited:false,idvChannel:'email',idvNote:'',idvPhone:'',
     residency:'',usPerson:'',linkedCollab:null
@@ -9443,9 +9852,9 @@ function protoFillAll(){
   S.regPrefilled=true;S.regName=f.legalName;S.regSource='registry';S.bizGaps=[];
   /* every business contact, all roles covered, all identity-verified */
   f.individuals=[
-    protoFillPerson({firstName:'Jane',lastName:'Doe',dob:'1985-04-12',email:S.email,phone:'(416) 555-0110',occupation:'Chief Executive Officer',linkedin:'https://linkedin.com/in/janedoe',roles:['Authorized signer','Beneficial owner'],ownPct:'40',isMe:true,idv:true,taxResident:'Yes',sin:'046454286',street:'18 Palmerston Ave',city:'Toronto',province:'Ontario',postal:'M6J 2J2',idvChannel:'qr'}),
+    protoFillPerson({firstName:'Jane',lastName:'Doe',dob:'1985-04-12',email:S.email,phone:'(416) 555-0110',occupation:'Chief Executive Officer',roles:['Authorized signer','Beneficial owner'],ownPct:'40',isMe:true,idv:true,residency:'Yes',usPerson:'No',otherJur:'No',sin:'046454286',street:'18 Palmerston Ave',city:'Toronto',province:'Ontario',postal:'M6J 2J2',idvChannel:'qr'}),
     protoFillPerson({firstName:'Marcus',lastName:'Liu',dob:'1982-09-03',email:'marcus.liu@northwindrobotics.ca',phone:'(416) 555-0112',occupation:'Chief Financial Officer',roles:['Authorized signer'],extIdv:true,street:'55 Bathurst St',city:'Toronto',province:'Ontario',postal:'M5V 3W7'}),
-    protoFillPerson({firstName:'Priya',lastName:'Raman',dob:'1990-01-27',email:'priya.raman@northwindrobotics.ca',phone:'(416) 555-0114',occupation:'Chief Technology Officer',roles:['Beneficial owner'],ownPct:'30',extIdv:true,taxResident:'Yes',sin:'193456787',street:'240 Richmond St W',city:'Toronto',province:'Ontario',postal:'M5V 1V6'}),
+    protoFillPerson({firstName:'Priya',lastName:'Raman',dob:'1990-01-27',email:'priya.raman@northwindrobotics.ca',phone:'(416) 555-0114',occupation:'Chief Technology Officer',roles:['Beneficial owner'],ownPct:'30',extIdv:true,residency:'Yes',usPerson:'No',otherJur:'No',sin:'193456787',street:'240 Richmond St W',city:'Toronto',province:'Ontario',postal:'M5V 1V6'}),
     protoFillPerson({firstName:'Sarah',lastName:'Chen',dob:'1979-11-15',email:'sarah.chen@northwindrobotics.ca',phone:'(416) 555-0116',occupation:'Director',roles:['Director'],extIdv:true,street:'9 Spadina Ave',city:'Toronto',province:'Ontario',postal:'M5V 3Y4'}),
     protoFillPerson({firstName:'Daniel',lastName:'Okafor',dob:'1975-06-08',email:'daniel.okafor@northwindrobotics.ca',phone:'(416) 555-0118',occupation:'Director',roles:['Director'],extIdv:true,street:'12 Front St E',city:'Toronto',province:'Ontario',postal:'M5E 1B3'})
   ];
@@ -9854,16 +10263,17 @@ document.addEventListener('DOMContentLoaded',function(){
     save();syncPcTax();
     if(S.attempted['contacts'])refreshInvalid('contacts');
   });
-  /* residency Q1 for the primary person: Yes reveals the US-person follow-up + SIN block */
+  /* tax Q1 for the primary person: a tax resident of Canada — a No stops here */
   document.querySelectorAll('#pcResQ1Seg .chip').forEach(function(c){
     c.onclick=function(){
       var p=pcSelectedIndividual();if(!p)return;
-      p.residency=c.dataset.pcres;if(p.residency!=='Yes'){p.usPerson='';p.tin='';p.noTin=false;p.tinApplied='';}
+      p.residency=c.dataset.pcres;
+      if(p.residency!=='Yes'){p.usPerson='';p.otherJur='';p.tin='';p.noTin=false;p.tinApplied='';p.taxCountry='';p.taxIdOther='';}
       save();syncPcTax();
       if(S.attempted['contacts'])refreshInvalid('contacts');
     };
   });
-  /* residency Q2 for the primary person: are they a US person (reveals TIN) */
+  /* tax Q2 for the primary person: a US tax resident or citizen (reveals SIN + US TIN) */
   document.querySelectorAll('#pcResQ2Seg .chip').forEach(function(c){
     c.onclick=function(){
       var p=pcSelectedIndividual();if(!p)return;
@@ -9873,11 +10283,12 @@ document.addEventListener('DOMContentLoaded',function(){
       if(S.attempted['contacts'])refreshInvalid('contacts');
     };
   });
-  /* other-jurisdiction question for the primary person: Yes reveals country + tax ID */
+  /* tax Q3 for the primary person: another jurisdiction — Yes reveals SIN + country + tax ID */
   document.querySelectorAll('#pcOtherJurSeg .chip').forEach(function(c){
     c.onclick=function(){
       var p=pcSelectedIndividual();if(!p)return;
       p.otherJur=c.dataset.pcojr;
+      if(p.otherJur!=='Yes'){p.taxCountry='';p.taxIdOther='';}
       save();syncPcTax();
       if(S.attempted['contacts'])refreshInvalid('contacts');
     };
@@ -9953,13 +10364,19 @@ document.addEventListener('DOMContentLoaded',function(){
   fillSelect($('rbm-jurisdiction'),relBizJurisdictions());
   fillSelect($('rbm-entityType'),PREQUAL_ENTITIES);
   fillSelect($('rbm-relType'),RELTYPES);
-  fillSelect($('rbm-pctType'),PCT_TYPES);
+  /* delete confirmation */
+  $('delConfirmBack').onclick=closeDelConfirm;
+  $('delConfirmGo').onclick=runDelConfirm;
+  $('delConfirmOverlay').onclick=function(e){if(e.target===this)closeDelConfirm();};
+  /* the applicant's embedded verification session */
+  $('idvNowClose').onclick=closeIdvNow;
+  $('idvNowOverlay').onclick=function(e){if(e.target===this)closeIdvNow();};
   $('rbmClose').onclick=closeRbModal;
   $('rbmCancel').onclick=closeRbModal;
   $('rbmSave').onclick=saveRbModal;
-  ['rbm-name','rbm-jurisdiction','rbm-entityType','rbm-relType','rbm-pct','rbm-pctType'].forEach(function(id){
+  ['rbm-name','rbm-jurisdiction','rbm-entityType','rbm-relType','rbm-pct'].forEach(function(id){
     var inp=$(id);if(!inp)return;
-    var sync=function(){var w=inp.closest('.field');w.classList.toggle('filled',!!inp.value);if(inp.value)w.classList.remove('invalid');rbmSyncSave();};
+    var sync=function(){var w=inp.closest('.field');w.classList.toggle('filled',!!inp.value);if(inp.value)w.classList.remove('invalid');rbmSyncSave();rbmSyncBoNote();};
     inp.addEventListener('input',sync);inp.addEventListener('change',sync);
   });
   /* beneficial-owner modal */
@@ -9989,11 +10406,18 @@ document.addEventListener('DOMContentLoaded',function(){
     document.querySelectorAll('#boTinAppliedSeg .chip').forEach(function(x){x.classList.remove('on');});
     var taw=$('boTinAppliedWrap');if(taw)taw.classList.remove('invalid');
   }
+  /* tax Q1: a tax resident of Canada — a No stops here, so the follow-ups are cleared */
   document.querySelectorAll('#boResQ1Seg .chip').forEach(function(c){
-    c.onclick=function(){boResidency=c.dataset.bores;if(boResidency!=='Yes'){boUSPerson='';boClearTin();}
+    c.onclick=function(){boResidency=c.dataset.bores;
+      if(boResidency!=='Yes'){
+        boUSPerson='';boOtherJur='';boClearTin();
+        ['bo-taxCountry','bo-taxIdOther'].forEach(function(id){var f=$(id);if(f){f.value='';f.closest('.field').classList.remove('invalid','filled');}});
+      }
       document.querySelectorAll('#boResQ1Seg .chip').forEach(function(x){x.classList.toggle('on',x===c);});
       document.querySelectorAll('#boResQ2Seg .chip').forEach(function(x){x.classList.toggle('on',x.dataset.bousp===boUSPerson);});
-      $('boResQ1Wrap').classList.remove('invalid');$('boResQ2Wrap').classList.remove('invalid');syncBoTax();boSyncSave();};
+      document.querySelectorAll('#boOtherJurSeg .chip').forEach(function(x){x.classList.toggle('on',x.dataset.boojr===boOtherJur);});
+      ['boResQ1Wrap','boResQ2Wrap','boOtherJurWrap'].forEach(function(id){var w=$(id);if(w)w.classList.remove('invalid');});
+      syncBoTax();boSyncSave();};
   });
   document.querySelectorAll('#boResQ2Seg .chip').forEach(function(c){
     c.onclick=function(){boUSPerson=c.dataset.bousp;if(boUSPerson!=='Yes')boClearTin();
@@ -10017,7 +10441,7 @@ document.addEventListener('DOMContentLoaded',function(){
     c.onclick=function(){boOtherJur=c.dataset.boojr;
       document.querySelectorAll('#boOtherJurSeg .chip').forEach(function(x){x.classList.toggle('on',x===c);});
       $('boOtherJurWrap').classList.remove('invalid');
-      if(boOtherJur!=='Yes')['bo-taxCountry','bo-taxIdOther'].forEach(function(id){var f=$(id);if(f)f.closest('.field').classList.remove('invalid');});
+      if(boOtherJur!=='Yes')['bo-taxCountry','bo-taxIdOther'].forEach(function(id){var f=$(id);if(f){f.value='';f.closest('.field').classList.remove('invalid','filled');}});
       syncBoTax();boSyncSave();};
   });
   $('drSave').onclick=saveDrawer;
@@ -10044,8 +10468,8 @@ document.addEventListener('DOMContentLoaded',function(){
     renderDrStep();
   };
   /* "who completes the rest?" step: I'll fill it out vs send it to them — advance either way */
-  $('introSelf').onclick=function(){drFill='self';drMode='add';drStep++;renderDrStep();};
-  $('introInvite').onclick=function(){drFill='send';drMode='invite';drStep++;renderDrStep();};
+  $('introSelf').onclick=function(){drFill='self';drFillAuto=false;drMode='add';drStep++;renderDrStep();};
+  $('introInvite').onclick=function(){drFill='send';drFillAuto=false;drMode='invite';drStep++;renderDrStep();};
   ['d-firstName','d-lastName'].forEach(function(id){$(id).addEventListener('input',function(){this.closest('.field').classList.toggle('filled',!!this.value);this.closest('.field').classList.remove('invalid');});});
   /* phone: format as (XXX) XXX-XXXX like the sign-up page, and wire the CA/US country picker */
   $('d-phone').addEventListener('input',function(){this.value=formatNAPhone(this.value);var f=this.closest('.field');f.classList.toggle('filled',!!this.value);f.classList.remove('invalid');});
@@ -10108,18 +10532,24 @@ document.addEventListener('DOMContentLoaded',function(){
       renderDrStep();
     };
   });
-  /* residency Q1: US person / non-resident of Canada — Yes reveals the US-person follow-up */
+  /* tax Q1: a tax resident of Canada — a No stops here, so the follow-ups are cleared */
   document.querySelectorAll('#resQ1Seg .chip').forEach(function(c){
     c.onclick=function(){
       drResidency=c.dataset.res;
-      if(drResidency!=='Yes')drUSPerson='';
       document.querySelectorAll('#resQ1Seg .chip').forEach(function(x){x.classList.toggle('on',x===c);});
-      if(drResidency!=='Yes')document.querySelectorAll('#resQ2Seg .chip').forEach(function(x){x.classList.remove('on');});
-      $('resQ1Wrap').classList.remove('invalid');$('resQ2Wrap').classList.remove('invalid');
+      if(drResidency!=='Yes'){
+        drUSPerson='';drOtherJur='';drNoTin=false;drTinApplied='';
+        if($('d-noTin'))$('d-noTin').checked=false;
+        ['#resQ2Seg .chip','#otherJurSeg .chip','#tinAppliedSeg .chip'].forEach(function(sel){
+          document.querySelectorAll(sel).forEach(function(x){x.classList.remove('on');});
+        });
+        ['d-tin','d-taxCountry','d-taxIdOther'].forEach(function(id){var f=$(id);if(f){f.value='';f.closest('.field').classList.remove('invalid','filled');}});
+      }
+      ['resQ1Wrap','resQ2Wrap','otherJurWrap','tinAppliedWrap'].forEach(function(id){var w=$(id);if(w)w.classList.remove('invalid');});
       syncResidency();drSyncNext();
     };
   });
-  /* residency Q2: are they a US person (reveals TIN) */
+  /* tax Q2: a US tax resident or citizen (reveals SIN + US TIN) */
   document.querySelectorAll('#resQ2Seg .chip').forEach(function(c){
     c.onclick=function(){
       drUSPerson=c.dataset.usp;
@@ -10134,13 +10564,13 @@ document.addEventListener('DOMContentLoaded',function(){
       $('resQ2Wrap').classList.remove('invalid');syncResidency();drSyncNext();
     };
   });
-  /* tax resident of another jurisdiction: Yes reveals country + tax ID */
+  /* tax Q3: a tax resident of a third jurisdiction — Yes reveals SIN + country + that tax ID */
   document.querySelectorAll('#otherJurSeg .chip').forEach(function(c){
     c.onclick=function(){
       drOtherJur=c.dataset.ojr;
       document.querySelectorAll('#otherJurSeg .chip').forEach(function(x){x.classList.toggle('on',x===c);});
       $('otherJurWrap').classList.remove('invalid');
-      if(drOtherJur!=='Yes')['d-taxCountry','d-taxIdOther'].forEach(function(id){var f=$(id);if(f)f.closest('.field').classList.remove('invalid');});
+      if(drOtherJur!=='Yes')['d-taxCountry','d-taxIdOther'].forEach(function(id){var f=$(id);if(f){f.value='';f.closest('.field').classList.remove('invalid','filled');}});
       syncResidency();drSyncNext();
     };
   });
@@ -10176,7 +10606,12 @@ document.addEventListener('DOMContentLoaded',function(){
     inp.addEventListener('change',function(){inp.closest('.field').classList.toggle('filled',!!inp.value);});
   });
   document.addEventListener('keydown',function(e){
-    if(e.key==='Escape'){closeNav();closeDrawer();closeInvitePopover();closePermissions();closeSettingsMenu();closeHarness();updateChatVisibility();}
+    if(e.key==='Escape'){
+      /* a pending delete confirmation swallows Escape — cancelling it shouldn't also close the page behind it */
+      if(!$('delConfirmOverlay').classList.contains('hidden')){closeDelConfirm();return;}
+      if(!$('idvNowOverlay').classList.contains('hidden')){closeIdvNow();return;}
+      closeNav();closeDrawer();closeInvitePopover();closePermissions();closeSettingsMenu();closeHarness();updateChatVisibility();
+    }
   });
 
   /* modal */
