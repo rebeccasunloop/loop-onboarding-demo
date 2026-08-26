@@ -3341,7 +3341,7 @@ var ENTITY_RULES={
     ownership:true,
     /* the 3-person exception: identity is verified for up to three authorised people */
     idvCap:3,
-    need:['All directors','All individuals who directly or indirectly own or control 25% or more of the business, if any','Anyone authorised to give instructions on the account']
+    need:['All directors','All entities who directly or indirectly own or control 25% or more of the business, if any','All authorized signers with managerial authority over the account']
   },
   sole:{
     noun:'business',
@@ -5451,18 +5451,30 @@ function renderOwnerNodes(box,node,path,required){
       : 'This works out to about '+Math.round(e.pct)+'% of your business'+(e.ctrl?', with control,':'')+' — keep tracing until you reach individuals.'));
   }
 }
+/* The consent is an attestation, and what it attests to depends on how the ownership
+   questions were answered a page earlier. Answering no to both means certifying that nobody
+   reaches the threshold; anything else means certifying that everyone who does has been added.
+   Structures with no 25% test at all (trust, sole proprietorship, not-for-profit) get neither
+   claim — there is no threshold for them to be measured against. */
+function consentWording(){
+  if(!entityHasOwnership())return 'I confirm that everyone listed above has been added for my '+esc(entityRule().noun)+'.';
+  if(!S.f.hasBenOwner)return 'I confirm that everyone listed above has been added for my '+esc(entityRule().noun)+'.';
+  if(S.f.hasBenOwner==='No'&&S.f.hasControl25==='No')
+    return 'I confirm that the ownership and control information provided is complete and accurate and that no individual directly or indirectly owns or controls 25% or more of the business.';
+  return 'I confirm that the ownership and control information provided is complete and accurate and that all individuals and entities who directly or indirectly owns or controls 25% or more of the business has been added.';
+}
 /* what this legal structure owes us, in its own words — a trust is asked for trustees and
    settlors, never for 25% shareholders */
 function renderContactsNeed(){
   var ul=$('contactsNeed');if(!ul)return;
   var ct=$('consentText');
-  if(ct)ct.innerHTML='I confirm that everyone listed above has been added for my '+esc(entityRule().noun)+'. <span class="req-star">*</span>';
+  if(ct)ct.innerHTML=consentWording()+' <span class="req-star">*</span>';
   var rule=entityRule(),kind=entityKind();
   var why=$('contactsWhy');
   if(why)why.innerHTML='We&rsquo;re legally required to collect information about the key people connected to your '+esc(rule.noun)+' (including yourself, if applicable):';
   ul.innerHTML=rule.need.map(function(t){
     /* the 3-person cap is a corporation rule, so only a corporation gets the footnote */
-    if(kind==='corporation'&&/authorised to give instructions/.test(t)){
+    if(kind==='corporation'&&/managerial authority|authorised to give instructions/.test(t)){
       t=t+', <span class="uhint" tabindex="0">up to 3<span class="tipbox">If more than 3 people are authorised to give instructions, only 3 of them need to complete an identity check. If there are fewer, all of them will.</span></span>';
       return '<li>'+t+'</li>';
     }
